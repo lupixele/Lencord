@@ -29,6 +29,7 @@ import { VENCORD_FILES } from "./common";
 
 const API_BASE = `https://api.github.com/repos/${gitRemote}`;
 let PendingUpdates = [] as [string, string][];
+let latestHash = gitHash;
 
 async function githubGet<T = any>(endpoint: string) {
     return fetchJson<T>(API_BASE + endpoint, {
@@ -41,27 +42,53 @@ async function githubGet<T = any>(endpoint: string) {
     });
 }
 
+async function getLatestRelease(): Promise<any> {
+    try {
+        return await githubGet("/releases/latest");
+    } catch (err) {
+        try {
+            return await fetchJson(`https://github.com/${gitRemote}/releases/latest/download/release.json`, {
+                headers: {
+                    "User-Agent": VENCORD_USER_AGENT
+                }
+            });
+        } catch {
+            throw err;
+        }
+    }
+}
+
 async function listUpdates() {
     const isOutdated = await fetchUpdate();
     if (!isOutdated) return [];
 
-    const data = await githubGet(`/compare/${gitHash}...HEAD`);
+    try {
+        const data = await githubGet(`/compare/${gitHash}...HEAD`);
 
-    return data.commits.map((c: any) => ({
-        // github api only sends the long sha
-        hash: c.sha.slice(0, 7),
-        author: c.author?.login ?? c.commit?.author?.name ?? "Unknown Author",
-        message: c.commit.message.split("\n")[0]
-    }));
+        return data.commits.map((c: any) => ({
+            // github api only sends the long sha
+            hash: c.sha.slice(0, 7),
+            author: c.author?.login ?? c.commit?.author?.name ?? "Unknown Author",
+            message: c.commit.message.split("\n")[0]
+        }));
+    } catch {
+        return [{
+            hash: latestHash,
+            author: gitRemote,
+            message: `Latest Lencord build (${latestHash})`
+        }];
+    }
 }
 
 async function fetchUpdate() {
-    const data = await githubGet("/releases/latest");
+    PendingUpdates = [];
+    const data = await getLatestRelease();
 
     const hash = data.name.slice(data.name.lastIndexOf(" ") + 1);
     if (hash === gitHash)
         return false;
 
+    latestHash = hash;
     data.assets.forEach(({ name, browser_download_url }) => {
         if (VENCORD_FILES.some(s => name.startsWith(s))) {
             PendingUpdates.push([name, browser_download_url]);
