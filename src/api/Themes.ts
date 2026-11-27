@@ -26,6 +26,7 @@ import { userStyleRootNode, vencordRootNode } from "./Styles";
 
 let style: HTMLStyleElement;
 let themesStyle: HTMLStyleElement;
+let themesDirty = false;
 
 const themeChangeListeners = new Set<() => void>();
 
@@ -41,8 +42,20 @@ async function toggle(isEnabled: boolean) {
             });
             style.textContent = await VencordNative.quickCss.get();
         }
-    } else
+    } else {
         style.disabled = !isEnabled;
+        updatePopoutWindows();
+    }
+}
+
+function toggleThemes(isEnabled: boolean) {
+    if (!themesStyle || (isEnabled && (!themesStyle.textContent || themesDirty))) {
+        initThemes();
+        return;
+    }
+
+    themesStyle.disabled = !isEnabled;
+    updatePopoutWindows();
 }
 
 // for cleanup
@@ -50,6 +63,14 @@ let previousThemeBlobObjectURLs = [] as string[];
 
 async function initThemes() {
     themesStyle ??= createAndAppendStyle("vencord-themes", userStyleRootNode);
+
+    if (!Settings.useThemes) {
+        themesDirty = true;
+        themesStyle.disabled = true;
+        updatePopoutWindows();
+        themeChangeListeners.forEach(listener => listener());
+        return;
+    }
 
     const { themeLinks, enabledThemes } = Settings;
 
@@ -89,7 +110,9 @@ async function initThemes() {
         links.push(...localThemes);
     }
 
+    themesDirty = false;
     themesStyle.textContent = links.map(link => `@import url("${link.trim()}");`).join("\n");
+    themesStyle.disabled = false;
     updatePopoutWindows();
     themeChangeListeners.forEach(listener => listener());
 }
@@ -103,7 +126,14 @@ function applyToPopout(popoutWindow: Window | undefined, key: string) {
 
     doc.querySelector("vencord-root")?.remove();
 
-    doc.documentElement.appendChild(vencordRootNode.cloneNode(true));
+    const clonedRoot = vencordRootNode.cloneNode(true) as Element;
+    doc.documentElement.appendChild(clonedRoot);
+
+    const popoutQuickCss = clonedRoot.querySelector<HTMLStyleElement>("#vencord-custom-css");
+    if (popoutQuickCss) popoutQuickCss.disabled = !Settings.useQuickCss;
+
+    const popoutThemes = clonedRoot.querySelector<HTMLStyleElement>("#vencord-themes");
+    if (popoutThemes) popoutThemes.disabled = !Settings.useThemes;
 }
 
 function updatePopoutWindows() {
@@ -121,6 +151,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     toggle(Settings.useQuickCss);
     SettingsStore.addChangeListener("useQuickCss", toggle);
+    SettingsStore.addChangeListener("useThemes", toggleThemes);
 
     SettingsStore.addChangeListener("themeLinks", initThemes);
     SettingsStore.addChangeListener("enabledThemes", initThemes);

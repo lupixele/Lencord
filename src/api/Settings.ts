@@ -41,6 +41,7 @@ export interface Settings {
     autoUpdate: boolean;
     autoUpdateNotification: boolean,
     useQuickCss: boolean;
+    useThemes: boolean;
     eagerPatches: boolean;
     disableBackgroundOptimization: boolean;
     enabledThemes: string[];
@@ -98,6 +99,7 @@ const DefaultSettings: Settings = {
     autoUpdate: true,
     autoUpdateNotification: true,
     useQuickCss: true,
+    useThemes: true,
     themeLinks: [],
     disableBackgroundOptimization: true,
     eagerPatches: false, // Eagerly patching no longer works due to module factories with the same id being able to have different sources now.

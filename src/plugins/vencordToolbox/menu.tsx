@@ -197,11 +197,19 @@ export function buildThemeMenu() {
 }
 
 export function buildThemeMenuEntries() {
-    const { useQuickCss, enabledThemes } = useSettings(["useQuickCss", "enabledThemes"]);
+    const { useQuickCss, useThemes, enabledThemes } = useSettings(["useQuickCss", "useThemes", "enabledThemes"]);
     const [themes] = useAwaiter(VencordNative.themes.getThemesList);
 
     return (
         <>
+            <Menu.MenuCheckboxItem
+                id="toggle-themes"
+                checked={useThemes}
+                label={"Enable Themes"}
+                action={() => {
+                    Settings.useThemes = !useThemes;
+                }}
+            />
             <Menu.MenuCheckboxItem
                 id="toggle-quickcss"
                 checked={useQuickCss}

@@ -1,0 +1,75 @@
+.vc-keybinds-subtitle {
+    color: var(--text-muted);
+}
+
+.vc-keybinds-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1em;
+    padding: 0.75em 1em;
+}
+
+.vc-keybinds-row-info {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.vc-keybinds-row-desc {
+    color: var(--text-muted);
+}
+
+.vc-keybinds-row-controls {
+    display: flex;
+    align-items: center;
+    gap: 0.5em;
+    flex-shrink: 0;
+}
+
+.vc-keybinds-recorder {
+    all: unset;
+    box-sizing: border-box;
+    min-width: 132px;
+    padding: 6px 10px;
+    border-radius: 6px;
+    border: 1px solid var(--border-normal);
+    background: var(--control-secondary-background-default);
+    color: var(--text-default);
+    font-size: 0.875rem;
+    font-weight: 500;
+    text-align: center;
+    cursor: pointer;
+    transition:
+        background-color 0.1s ease-out,
+        border-color 0.1s ease-out;
+}
+
+.vc-keybinds-recorder:hover {
+    background: var(--control-secondary-background-hover);
+}
+
+.vc-keybinds-recorder:focus-visible {
+    outline: 2px solid var(--border-focus);
+    outline-offset: 1px;
+}
+
+.vc-keybinds-recorder-active {
+    border-color: var(--border-focus);
+    background: var(--control-secondary-background-hover);
+}
+
+.vc-keybinds-header-icon {
+    -webkit-app-region: no-drag;
+    color: var(--interactive-icon-default);
+    transition: opacity 0.15s ease;
+}
+
+.vc-keybinds-header-icon:hover {
+    color: var(--interactive-icon-hover);
+}
+
+.vc-keybinds-header-icon-disabled {
+    opacity: 0.45;
+}

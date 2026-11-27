@@ -18,6 +18,8 @@
 
 import "./styles.css";
 
+import { Settings, useSettings } from "@api/Settings";
+import { Button } from "@components/Button";
 import { Card } from "@components/Card";
 import { Flex } from "@components/Flex";
 import { Heading } from "@components/Heading";
@@ -39,6 +41,7 @@ const enum ThemeTab {
 
 function ThemesTab() {
     const [currentTab, setCurrentTab] = useState(ThemeTab.LOCAL);
+    const { useThemes } = useSettings(["useThemes"]);
 
     return (
         <SettingsTab>
@@ -65,6 +68,18 @@ function ThemesTab() {
 
             <Flex flexDirection="column" gap="1em">
                 <CspErrorCard />
+
+                {!useThemes && (
+                    <Card variant="warning">
+                        <Heading className={Margins.bottom8}>Themes are disabled</Heading>
+                        <Paragraph className={Margins.bottom8}>
+                            Local and Online themes are currently toggled off. Your enabled theme selections are preserved.
+                        </Paragraph>
+                        <Button size="small" onClick={() => { Settings.useThemes = true; }}>
+                            Re-enable Themes
+                        </Button>
+                    </Card>
+                )}
 
                 <Card variant="warning">
                     <Heading className={Margins.bottom8}>Theme Performance</Heading>
