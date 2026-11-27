@@ -110,7 +110,7 @@ function onKeyDown(e: KeyboardEvent) {
 
 export default definePlugin({
     name: "Keybinds",
-    description: "Customizable keyboard shortcuts for Vencord actions, including toggling themes and QuickCSS",
+    description: "Customizable keyboard shortcuts for Lencord actions, including toggling themes and QuickCSS",
     tags: ["Shortcuts", "Appearance", "Utility"],
     authors: [Devs.lupixele],
     requiresRestart: false,

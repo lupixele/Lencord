@@ -1,6 +1,6 @@
 # Keybinds
 
-Customizable keyboard shortcuts for common Vencord actions, plus an optional one-click theme toggle button in the Discord titlebar.
+Customizable keyboard shortcuts for common Lencord actions, plus an optional one-click theme toggle button in the Discord titlebar.
 
 ## Features
 

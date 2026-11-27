@@ -222,7 +222,7 @@ export const KEYBIND_ACTIONS: KeybindAction[] = [
     {
         id: "openQuickCss",
         name: "Edit QuickCSS",
-        description: "Open the Vencord QuickCSS editor.",
+        description: "Open the Lencord QuickCSS editor.",
         defaultKeybind: createEmptyKeybind(),
         available: () => !IS_USERSCRIPT,
         run: () => VencordNative.quickCss.openEditor()
@@ -230,14 +230,14 @@ export const KEYBIND_ACTIONS: KeybindAction[] = [
     {
         id: "openThemes",
         name: "Open Themes Settings",
-        description: "Open the Vencord Themes settings modal.",
+        description: "Open the Lencord Themes settings modal.",
         defaultKeybind: createEmptyKeybind(),
         run: () => openSettingsTabModal(ThemesTab)
     },
     {
         id: "openPlugins",
         name: "Open Plugins Settings",
-        description: "Open the Vencord Plugins settings modal.",
+        description: "Open the Lencord Plugins settings modal.",
         defaultKeybind: createEmptyKeybind(),
         run: () => openSettingsTabModal(PluginsTab)
     },
