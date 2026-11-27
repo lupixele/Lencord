@@ -1,0 +1,114 @@
+name: Fork Sync & Release
+
+on:
+    push:
+        branches:
+            - main
+    schedule:
+        - cron: "0 */6 * * *"
+    workflow_dispatch:
+
+concurrency:
+    group: fork-sync-release
+    cancel-in-progress: false
+
+permissions:
+    contents: write
+
+jobs:
+    sync-and-release:
+        if: github.repository != 'Vendicated/Vencord'
+        runs-on: ubuntu-latest
+
+        steps:
+            - name: Checkout repository
+              uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                  fetch-depth: 0
+
+            - name: Sync upstream Vendicated/Vencord
+              id: sync
+              if: github.event_name != 'push'
+              run: |
+                  git config user.name "github-actions[bot]"
+                  git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+                  git remote add upstream https://github.com/Vendicated/Vencord.git
+                  git fetch upstream main
+
+                  if git merge-base --is-ancestor upstream/main HEAD; then
+                      echo "Already up to date with upstream/main."
+                      echo "synced=false" >> "$GITHUB_OUTPUT"
+                      exit 0
+                  fi
+
+                  BEFORE_TREE=$(git rev-parse 'HEAD^{tree}')
+
+                  if git merge --no-commit --no-ff upstream/main; then
+                      # Default GITHUB_TOKEN cannot push changes under .github/workflows/.
+                      if git diff --cached --name-only | grep -q '^\.github/workflows/'; then
+                          git checkout HEAD -- .github/workflows/
+                      fi
+
+                      UPSTREAM_SHA=$(git rev-parse --short upstream/main)
+                      git commit --allow-empty -m "chore: sync upstream Vendicated/Vencord ($UPSTREAM_SHA)"
+                      git push origin HEAD:main
+
+                      AFTER_TREE=$(git rev-parse 'HEAD^{tree}')
+                      if [ "$BEFORE_TREE" != "$AFTER_TREE" ]; then
+                          echo "synced=true" >> "$GITHUB_OUTPUT"
+                      else
+                          echo "synced=false" >> "$GITHUB_OUTPUT"
+                      fi
+                  else
+                      git merge --abort || true
+                      echo "::error::Merge conflict with Vendicated/Vencord main. Resolve locally with 'git pull upstream main' and push to main."
+                      exit 1
+                  fi
+
+            - name: Check existing release
+              id: check_release
+              env:
+                  GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+              run: |
+                  if gh release view devbuild >/dev/null 2>&1; then
+                      echo "exists=true" >> "$GITHUB_OUTPUT"
+                  else
+                      echo "exists=false" >> "$GITHUB_OUTPUT"
+                  fi
+
+            - name: Setup pnpm
+              if: github.event_name == 'push' || github.event_name == 'workflow_dispatch' || steps.sync.outputs.synced == 'true' || steps.check_release.outputs.exists != 'true'
+              uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413 # v6.1.0
+
+            - name: Use Node.js
+              if: github.event_name == 'push' || github.event_name == 'workflow_dispatch' || steps.sync.outputs.synced == 'true' || steps.check_release.outputs.exists != 'true'
+              uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+              with:
+                  node-version: 24
+                  cache: "pnpm"
+
+            - name: Install dependencies
+              if: github.event_name == 'push' || github.event_name == 'workflow_dispatch' || steps.sync.outputs.synced == 'true' || steps.check_release.outputs.exists != 'true'
+              run: pnpm install --frozen-lockfile
+
+            - name: Typecheck and Build
+              if: github.event_name == 'push' || github.event_name == 'workflow_dispatch' || steps.sync.outputs.synced == 'true' || steps.check_release.outputs.exists != 'true'
+              run: |
+                  pnpm test:ts
+                  pnpm buildWebStandalone
+                  pnpm build --standalone
+                  rm -rf dist/*-unpacked dist/vendor Vencord.user.css vencordDesktopRenderer.css vencordDesktopRenderer.css.map
+
+            - name: Publish DevBuild release
+              if: github.event_name == 'push' || github.event_name == 'workflow_dispatch' || steps.sync.outputs.synced == 'true' || steps.check_release.outputs.exists != 'true'
+              env:
+                  GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+              run: |
+                  RELEASE_TAG=$(git rev-parse --short HEAD)
+                  if gh release view devbuild >/dev/null 2>&1; then
+                      gh release upload devbuild --clobber dist/*
+                      gh release edit devbuild --title "DevBuild $RELEASE_TAG" --target main
+                  else
+                      gh release create devbuild dist/* --title "DevBuild $RELEASE_TAG" --notes "Automated fork build for ${{ github.repository }} ($RELEASE_TAG), syncing upstream Vendicated/Vencord." --target main
+                  fi
