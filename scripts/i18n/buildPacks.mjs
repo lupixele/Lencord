@@ -62,7 +62,7 @@ for (const locale of NON_BASE_LOCALES) {
             }
         }
         fs.mkdirSync(TRANSLATIONS_DIR, { recursive: true });
-        fs.writeFileSync(path.join(TRANSLATIONS_DIR, `${locale}.json`), JSON.stringify(ordered, null, 2) + "\n", "utf8");
+        fs.writeFileSync(path.join(TRANSLATIONS_DIR, `${locale}.json`), JSON.stringify(ordered, null, 4) + "\n", "utf8");
     }
 }
 
