@@ -5,6 +5,7 @@
  */
 
 import { NavContextMenuPatchCallback } from "@api/ContextMenu";
+import { t } from "@api/i18n";
 import { definePluginSettings } from "@api/Settings";
 import { DeleteIcon } from "@components/Icons";
 import { Devs } from "@utils/constants";
@@ -35,10 +36,10 @@ const settings = definePluginSettings({
 async function deleteChannelNow(channel: Channel) {
     try {
         await RestAPI.del({ url: `/channels/${channel.id}` });
-        showToast({ text: `Deleted #${channel.name}`, variant: "success" });
+        showToast({ text: t("Deleted #{channel}", { channel: channel.name }), variant: "success" });
     } catch (err) {
         logger.error("Failed to delete channel", err);
-        showToast({ text: `Failed to delete #${channel.name}`, variant: "critical" });
+        showToast({ text: t("Failed to delete #{channel}", { channel: channel.name }), variant: "critical" });
     }
 }
 
@@ -49,13 +50,13 @@ const channelContextPatch: NavContextMenuPatchCallback = (children, { channel }:
     children.push(
         <Menu.MenuItem
             id="vc-fast-delete-channel"
-            label="Delete Channel (Instant)"
+            label={t("Delete Channel (Instant)")}
             color="danger"
             icon={DeleteIcon}
             leadingAccessory={{ type: "icon", icon: DeleteIcon }}
             action={e => {
                 if (settings.store.requireShiftKey && !e.shiftKey) {
-                    showToast({ text: "Hold Shift while clicking Delete Channel (Instant) to confirm", variant: "default" });
+                    showToast({ text: t("Hold Shift while clicking Delete Channel (Instant) to confirm"), variant: "default" });
                     return;
                 }
                 void deleteChannelNow(channel);

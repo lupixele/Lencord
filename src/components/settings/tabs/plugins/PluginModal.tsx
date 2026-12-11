@@ -19,6 +19,7 @@
 import "./PluginModal.css";
 
 import { generateId } from "@api/Commands";
+import { useT } from "@api/i18n";
 import { hasAnyVisibleSettings, isSettingHidden } from "@api/PluginManager";
 import { useSettings } from "@api/Settings";
 import ErrorBoundary from "@components/ErrorBoundary";
@@ -70,21 +71,24 @@ function makeDummyUser(user: { username: string; id?: string; avatar?: string; }
 }
 
 function PluginTags({ tags }: { tags: PluginTag[]; }) {
+    const { tTag } = useT();
+
     return (
         <div className={cl("tags")}>
             {tags.map(tag => (
-                <div key={tag} className={cl("tag")}>{tag}</div>
+                <div key={tag} className={cl("tag")}>{tTag(tag)}</div>
             ))}
         </div>
     );
 }
 
 export default function PluginModal({ plugin, onRestartNeeded, onClose, transitionState }: PluginModalProps) {
+    const { t, isRtl, tPluginTitle } = useT();
     const pluginSettings = useSettings([`plugins.${plugin.name}.*`]).plugins[plugin.name];
     const hasSettings = hasAnyVisibleSettings(plugin);
 
     // avoid layout shift by showing dummy users while loading users
-    const fallbackAuthors = useMemo(() => [makeDummyUser({ username: "Loading...", id: "-1465912127305809920" })], []);
+    const fallbackAuthors = useMemo(() => [makeDummyUser({ username: t("Loading..."), id: "-1465912127305809920" })], []);
     const [authors, setAuthors] = useState<Partial<User>[]>([]);
 
     useEffect(() => {
@@ -107,7 +111,7 @@ export default function PluginModal({ plugin, onRestartNeeded, onClose, transiti
     function renderSettings() {
         const { settings } = plugin;
         if (!hasSettings || !settings)
-            return <Paragraph>There are no settings for this plugin.</Paragraph>;
+            return <Paragraph>{t("There are no settings for this plugin.")}</Paragraph>;
 
         const options = Object.entries(settings.def).map(([key, setting]) => {
             if (setting.type === OptionType.CUSTOM) return null;
@@ -166,6 +170,7 @@ export default function PluginModal({ plugin, onRestartNeeded, onClose, transiti
     }
 
     const pluginMeta = PluginMeta[plugin.name];
+    const displayTitle = tPluginTitle(plugin.name);
 
     return (
         <Modal
@@ -173,8 +178,11 @@ export default function PluginModal({ plugin, onRestartNeeded, onClose, transiti
             onClose={onClose}
             size="lg"
             title={
-                <div className={cl("header")}>
-                    <Heading tag="h3">{plugin.name}</Heading>
+                <div className={cl("header")} dir={isRtl ? "rtl" : "ltr"}>
+                    <Heading tag="h3">
+                        {displayTitle}
+                        {displayTitle !== plugin.name ? ` (${plugin.name})` : ""}
+                    </Heading>
                     {!pluginMeta.userPlugin && (
                         <div className="vc-settings-modal-links">
                             <FavoriteButton
@@ -182,11 +190,11 @@ export default function PluginModal({ plugin, onRestartNeeded, onClose, transiti
                                 onClick={() => pluginSettings.isFavorite = !pluginSettings.isFavorite}
                             />
                             <WebsiteButton
-                                text="View more info"
+                                text={t("View more info")}
                                 href={`https://vencord.dev/plugins/${plugin.name}`}
                             />
                             <GithubButton
-                                text="View source code"
+                                text={t("View source code")}
                                 href={`https://github.com/${gitRemote}/tree/main/src/plugins/${pluginMeta.folderName}`}
                             />
                         </div>
@@ -194,17 +202,17 @@ export default function PluginModal({ plugin, onRestartNeeded, onClose, transiti
                 </div>
             }
             subtitle={
-                <div className={cl("info")}>
+                <div className={cl("info")} dir={isRtl ? "rtl" : "ltr"}>
                     <div>
-                        <Paragraph>{plugin.description}</Paragraph>
+                        <Paragraph>{t(plugin.description)}</Paragraph>
                         {!!plugin.tags?.length && <PluginTags tags={plugin.tags} />}
                     </div>
                 </div>
             }
         >
-            <div className={"vc-settings-modal-content"}>
+            <div className={classes("vc-settings-modal-content", isRtl && "vc-plugin-modal-rtl")} dir={isRtl ? "rtl" : "ltr"}>
                 <section>
-                    <Heading tag="h3" className={classes(Margins.top8, Margins.bottom8)}>Authors</Heading>
+                    <Heading tag="h3" className={classes(Margins.top8, Margins.bottom8)}>{t("Authors")}</Heading>
                     <div style={{ width: "fit-content" }}>
                         <ErrorBoundary noop>
                             <UserSummaryItem
@@ -235,7 +243,7 @@ export default function PluginModal({ plugin, onRestartNeeded, onClose, transiti
                 {!!plugin.settingsAboutComponent && (
                     <div className={Margins.top16}>
                         <section>
-                            <ErrorBoundary message="An error occurred while rendering this plugin's custom Info Component">
+                            <ErrorBoundary message={t("An error occurred while rendering this plugin's custom Info Component")}>
                                 <plugin.settingsAboutComponent />
                             </ErrorBoundary>
                         </section>
@@ -243,7 +251,7 @@ export default function PluginModal({ plugin, onRestartNeeded, onClose, transiti
                 )}
 
                 <section>
-                    <Heading tag="h3" className={classes(Margins.top16, Margins.bottom8)}>Settings</Heading>
+                    <Heading tag="h3" className={classes(Margins.top16, Margins.bottom8)}>{t("Settings")}</Heading>
                     {renderSettings()}
                 </section>
             </div>

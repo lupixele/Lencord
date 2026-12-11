@@ -16,13 +16,15 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
+import { useT } from "@api/i18n";
 import { isSettingDisabled } from "@api/PluginManager";
 import { PluginSettingSelectDef } from "@utils/types";
-import { React, Select, useState } from "@webpack/common";
+import { React, Select, useMemo, useState } from "@webpack/common";
 
 import { resolveError, SettingProps, SettingsSection, useSettingState } from "./Common";
 
 export function SelectSetting({ setting, pluginSettings, definedSettings, onChange, id }: SettingProps<PluginSettingSelectDef>) {
+    const { locale, t } = useT();
     const def = pluginSettings[id] ?? setting.options?.find(o => o.default)?.value;
 
     const [state, setState] = useSettingState<any>(def ?? null);
@@ -39,11 +41,16 @@ export function SelectSetting({ setting, pluginSettings, definedSettings, onChan
         }
     }
 
+    const translatedOptions = useMemo(
+        () => setting.options.map(opt => ({ ...opt, label: t(opt.label) })),
+        [setting.options, locale]
+    );
+
     return (
         <SettingsSection name={setting.displayName} id={id} description={setting.description} error={error}>
             <Select
-                placeholder={setting.placeholder ?? "Select an option"}
-                options={setting.options}
+                placeholder={t(setting.placeholder ?? "Select an option")}
+                options={translatedOptions}
                 maxVisibleItems={5}
                 closeOnSelect={true}
                 select={handleChange}

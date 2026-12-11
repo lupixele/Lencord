@@ -4,12 +4,12 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
+import { t, useT } from "@api/i18n";
 import { openNotificationLogModal } from "@api/Notifications/notificationLog";
 import { isPluginEnabled, isSettingDisabled, isSettingHidden, plugins } from "@api/PluginManager";
 import { Settings, useSettings } from "@api/Settings";
 import { openPluginModal, openSettingsTabModal, PluginsTab, ThemesTab } from "@components/settings";
 import { useAwaiter } from "@utils/react";
-import { wordsFromCamel, wordsToTitle } from "@utils/text";
 import { OptionType, Plugin } from "@utils/types";
 import { Menu, showToast, useMemo, useState } from "@webpack/common";
 import type { ReactNode } from "react";
@@ -17,6 +17,7 @@ import type { ReactNode } from "react";
 import { settings } from ".";
 
 function buildPluginMenu() {
+    const { t } = useT();
     const { showPluginMenu } = settings.use(["showPluginMenu"]);
 
     // has to be here due to hooks
@@ -27,7 +28,7 @@ function buildPluginMenu() {
     return (
         <Menu.MenuItem
             id="plugins"
-            label="Plugins"
+            label={t("Plugins")}
             action={() => openSettingsTabModal(PluginsTab)}
         >
             {pluginEntries}
@@ -36,6 +37,7 @@ function buildPluginMenu() {
 }
 
 export function buildPluginMenuEntries(includeEmpty = false) {
+    const { t, tPluginTitle, tSettingTitle } = useT();
     const pluginSettings = useSettings().plugins;
 
     const [search, setSearch] = useState("");
@@ -91,7 +93,7 @@ export function buildPluginMenuEntries(includeEmpty = false) {
                         const baseProps = {
                             id: `${p.name}-${key}`,
                             key: key,
-                            label: wordsToTitle(wordsFromCamel(key)),
+                            label: tSettingTitle(key, "displayName" in option ? option.displayName : undefined),
                             disabled: isSettingDisabled(p.settings, option)
                         };
 
@@ -103,7 +105,7 @@ export function buildPluginMenuEntries(includeEmpty = false) {
                                         checked={s[key]}
                                         action={() => {
                                             s[key] = !s[key];
-                                            if (option.restartNeeded) showToast({ text: "Restart to apply the change" });
+                                            if (option.restartNeeded) showToast({ text: t("Restart to apply the change") });
                                         }}
                                     />
                                 );
@@ -116,11 +118,11 @@ export function buildPluginMenuEntries(includeEmpty = false) {
                                                 group={`${p.name}-${key}`}
                                                 id={`${p.name}-${key}-${opt.value}`}
                                                 key={opt.label}
-                                                label={opt.label}
+                                                label={t(opt.label)}
                                                 checked={s[key] === opt.value}
                                                 action={() => {
                                                     s[key] = opt.value;
-                                                    if (option.restartNeeded) showToast({ text: "Restart to apply the change" });
+                                                    if (option.restartNeeded) showToast({ text: t("Restart to apply the change") });
                                                 }}
                                             />
                                         ))}
@@ -158,12 +160,12 @@ export function buildPluginMenuEntries(includeEmpty = false) {
                         <Menu.MenuItem
                             id={`${p.name}-menu`}
                             key={p.name}
-                            label={p.name}
+                            label={tPluginTitle(p.name)}
                             action={() => openPluginModal(p)}
                         >
                             {hasVisibleOptions && (
                                 <>
-                                    <Menu.MenuGroup label={p.name}>
+                                    <Menu.MenuGroup label={tPluginTitle(p.name)}>
                                         {options}
                                     </Menu.MenuGroup>
 
@@ -171,7 +173,7 @@ export function buildPluginMenuEntries(includeEmpty = false) {
 
                                     <Menu.MenuItem
                                         id={`${p.name}-open`}
-                                        label={"Open Settings"}
+                                        label={t("Open Settings")}
                                         action={() => openPluginModal(p)}
                                     />
                                 </>
@@ -185,10 +187,12 @@ export function buildPluginMenuEntries(includeEmpty = false) {
 }
 
 export function buildThemeMenu() {
+    const { t } = useT();
+
     return (
         <Menu.MenuItem
             id="themes"
-            label="Themes"
+            label={t("Themes")}
             action={() => openSettingsTabModal(ThemesTab)}
         >
             {buildThemeMenuEntries()}
@@ -197,6 +201,7 @@ export function buildThemeMenu() {
 }
 
 export function buildThemeMenuEntries() {
+    const { t } = useT();
     const { useQuickCss, useThemes, enabledThemes } = useSettings(["useQuickCss", "useThemes", "enabledThemes"]);
     const [themes] = useAwaiter(VencordNative.themes.getThemesList);
 
@@ -205,7 +210,7 @@ export function buildThemeMenuEntries() {
             <Menu.MenuCheckboxItem
                 id="toggle-themes"
                 checked={useThemes}
-                label={"Enable Themes"}
+                label={t("Enable Themes")}
                 action={() => {
                     Settings.useThemes = !useThemes;
                 }}
@@ -213,19 +218,19 @@ export function buildThemeMenuEntries() {
             <Menu.MenuCheckboxItem
                 id="toggle-quickcss"
                 checked={useQuickCss}
-                label={"Enable QuickCSS"}
+                label={t("Enable QuickCSS")}
                 action={() => {
                     Settings.useQuickCss = !useQuickCss;
                 }}
             />
             <Menu.MenuItem
                 id="edit-quickcss"
-                label="Edit QuickCSS"
+                label={t("Edit QuickCSS")}
                 action={() => VencordNative.quickCss.openEditor()}
             />
             <Menu.MenuItem
                 id="manage-themes"
-                label="Manage Themes"
+                label={t("Manage Themes")}
                 action={() => openSettingsTabModal(ThemesTab)}
             />
             {!!themes?.length && (
@@ -310,7 +315,7 @@ export function renderPopout(onClose: () => void) {
         >
             <Menu.MenuItem
                 id="notifications"
-                label="Open Notification Log"
+                label={t("Open Notification Log")}
                 action={openNotificationLogModal}
             />
 

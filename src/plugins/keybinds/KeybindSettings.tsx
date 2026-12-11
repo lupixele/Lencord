@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
+import { useT } from "@api/i18n";
 import { Button } from "@components/Button";
 import { Card } from "@components/Card";
 import { Flex } from "@components/Flex";
@@ -47,6 +48,8 @@ function KeybindRow({
     onStopRecording,
     onUpdate
 }: KeybindRowProps) {
+    const { t } = useT();
+
     useEffect(() => {
         if (!isRecording) return;
 
@@ -94,8 +97,8 @@ function KeybindRow({
     return (
         <Card className={cl("row")}>
             <div className={cl("row-info")}>
-                <Paragraph size="md" weight="medium">{action.name}</Paragraph>
-                <Paragraph size="sm" className={cl("row-desc")}>{action.description}</Paragraph>
+                <Paragraph size="md" weight="medium">{t(action.name)}</Paragraph>
+                <Paragraph size="sm" className={cl("row-desc")}>{t(action.description)}</Paragraph>
             </div>
 
             <div className={cl("row-controls")}>
@@ -103,17 +106,17 @@ function KeybindRow({
                     type="button"
                     className={classes(cl("recorder"), isRecording && cl("recorder-active"))}
                     onClick={isRecording ? onStopRecording : onStartRecording}
-                    title={isRecording ? "Press a key combination (Esc to cancel)" : "Click to set keybind"}
+                    title={isRecording ? t("Press a key combination (Esc to cancel)") : t("Click to set keybind")}
                 >
-                    {isRecording ? "Press keys..." : formatKeybind(keybind)}
+                    {isRecording ? t("Press keys...") : formatKeybind(keybind)}
                 </button>
 
                 <Button
                     variant="secondary"
                     size="iconOnly"
                     disabled={!keybind.code}
-                    aria-label={`Clear ${action.name} keybind`}
-                    title="Clear keybind"
+                    aria-label={`${t("Clear keybind")}: ${t(action.name)}`}
+                    title={t("Clear keybind")}
                     onClick={() => {
                         onStopRecording();
                         onUpdate(createEmptyKeybind());
@@ -125,8 +128,8 @@ function KeybindRow({
                 <Button
                     variant="secondary"
                     size="iconOnly"
-                    aria-label={`Reset ${action.name} keybind`}
-                    title="Reset to default"
+                    aria-label={`${t("Reset to default")}: ${t(action.name)}`}
+                    title={t("Reset to default")}
                     onClick={() => {
                         onStopRecording();
                         onUpdate(cloneKeybind(action.defaultKeybind));
@@ -146,6 +149,7 @@ function KeybindRow({
 }
 
 export function KeybindSettings() {
+    const { t } = useT();
     const { keybinds } = settings.use(["keybinds"]);
     const [recordingId, setRecordingId] = useState<string | null>(null);
 
@@ -158,9 +162,9 @@ export function KeybindSettings() {
 
     return (
         <section className={Margins.top8}>
-            <Heading tag="h4">Keybinds</Heading>
+            <Heading tag="h4">{t("Keybinds")}</Heading>
             <Paragraph size="sm" className={classes(Margins.bottom8, cl("subtitle"))}>
-                Click a shortcut pill and press a key combination. Press Esc to cancel, or Backspace/Delete to clear.
+                {t("Click a shortcut pill and press a key combination. Press Esc to cancel, or Backspace/Delete to clear.")}
             </Paragraph>
 
             <Flex flexDirection="column" gap="0.5em">

@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
+import { useT } from "@api/i18n";
 import { Button } from "@components/Button";
 import { Divider } from "@components/Divider";
 import { ErrorCard } from "@components/ErrorCard";
@@ -19,6 +20,7 @@ import { useForceUpdater } from "@utils/react";
 export function CspErrorCard() {
     if (IS_WEB) return null;
 
+    const { t } = useT();
     const errors = useCspErrors();
     const forceUpdate = useForceUpdater();
 
@@ -46,14 +48,16 @@ export function CspErrorCard() {
 
     return (
         <ErrorCard>
-            <Heading className={Margins.bottom8}>Blocked Resources</Heading>
-            <Paragraph>Some images, styles, or fonts were blocked because they come from disallowed domains.</Paragraph>
-            <Paragraph>It is highly recommended to move them to GitHub or Imgur. But you may also allow domains if you fully trust them.</Paragraph>
+            <Heading className={Margins.bottom8}>{t("Blocked Resources")}</Heading>
+            <Paragraph>{t("Some images, styles, or fonts were blocked because they come from disallowed domains.")}</Paragraph>
+            <Paragraph>{t("It is highly recommended to move them to GitHub or Imgur. But you may also allow domains if you fully trust them.")}</Paragraph>
             <Paragraph>
-                After allowing a domain, you have to fully close (from tray / task manager) and restart {IS_DISCORD_DESKTOP ? "Discord" : "Vesktop"} to apply the change.
+                {t(IS_DISCORD_DESKTOP
+                    ? "After allowing a domain, you have to fully close (from tray / task manager) and restart Discord to apply the change."
+                    : "After allowing a domain, you have to fully close (from tray / task manager) and restart Vesktop to apply the change.")}
             </Paragraph>
 
-            <Heading className={classes(Margins.top16, Margins.bottom8)}>Blocked URLs</Heading>
+            <Heading className={classes(Margins.top16, Margins.bottom8)}>{t("Blocked URLs")}</Heading>
             <div className="vc-settings-csp-list">
                 {errors.map((url, i) => (
                     <div key={url}>
@@ -61,7 +65,7 @@ export function CspErrorCard() {
                         <div className="vc-settings-csp-row">
                             <Link href={url}>{url}</Link>
                             <Button variant="secondary" onClick={() => allowUrl(url)} disabled={isImgurHtmlDomain(url)}>
-                                Allow
+                                {t("Allow")}
                             </Button>
                         </div>
                     </div>
@@ -72,9 +76,9 @@ export function CspErrorCard() {
                 <>
                     <Divider className={classes(Margins.top8, Margins.bottom16)} />
                     <Paragraph>
-                        Imgur links should be direct links in the form of <code>https://i.imgur.com/...</code>
+                        {t("Imgur links should be direct links in the form of https://i.imgur.com/...")}
                     </Paragraph>
-                    <Paragraph>To obtain a direct link, right-click the image and select "Copy image address".</Paragraph>
+                    <Paragraph>{t("To obtain a direct link, right-click the image and select \"Copy image address\".")}</Paragraph>
                 </>
             )}
         </ErrorCard>

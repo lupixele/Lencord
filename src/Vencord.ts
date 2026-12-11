@@ -38,6 +38,7 @@ import { StartAt } from "@utils/types";
 import { SettingsRouter } from "@webpack/common";
 
 import { get as dsGet } from "./api/DataStore";
+import { initI18n, t } from "./api/i18n";
 import { NotificationData, showNotification } from "./api/Notifications";
 import { initPluginManager, PMLogger, startAllPlugins } from "./api/PluginManager";
 import { PlainSettings, Settings, SettingsStore } from "./api/Settings";
@@ -59,9 +60,8 @@ async function syncSettings() {
     ) {
         // show a notification letting them know and tell them how to fix it
         showNotification({
-            title: "Cloud Integrations",
-            body: "We've noticed you have cloud integrations enabled in another client! Due to limitations, you will " +
-                "need to re-authenticate to continue using them. Click here to go to the settings page to do so!",
+            title: t("Cloud Integrations"),
+            body: t("We've noticed you have cloud integrations enabled in another client! Due to limitations, you will need to re-authenticate to continue using them. Click here to go to the settings page to do so!"),
             color: "var(--yellow-360)",
             onClick: () => SettingsRouter.openUserSettings("vencord_cloud_panel"),
             noPersist: true
@@ -82,8 +82,8 @@ async function syncSettings() {
             // there was an error to notify the user, but besides that we only want to show one notification instead of all
             // of the possible ones it has (such as when your settings are newer).
             showNotification({
-                title: "Cloud Settings",
-                body: "Your settings have been updated! Click here to restart to fully apply changes!",
+                title: t("Cloud Settings"),
+                body: t("Your settings have been updated! Click here to restart to fully apply changes!"),
                 color: "var(--green-360)",
                 onClick: relaunch
             });
@@ -126,8 +126,8 @@ async function runUpdateCheck() {
             await update();
             if (Settings.autoUpdateNotification) {
                 notify({
-                    title: "Lencord has been updated!",
-                    body: "Click here to restart",
+                    title: t("Lencord has been updated!"),
+                    body: t("Click here to restart"),
                     onClick: relaunch
                 });
             }
@@ -135,8 +135,8 @@ async function runUpdateCheck() {
         }
 
         notify({
-            title: "A Lencord update is available!",
-            body: "Click here to view the update",
+            title: t("A Lencord update is available!"),
+            body: t("Click here to view the update"),
             onClick: () => openSettingsTabModal(UpdaterTab!)
         });
     } catch (err) {
@@ -145,6 +145,7 @@ async function runUpdateCheck() {
 }
 
 async function init() {
+    initI18n();
     await onceReady;
     startAllPlugins(StartAt.WebpackReady);
 

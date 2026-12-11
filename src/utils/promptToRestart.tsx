@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
+import { t } from "@api/i18n";
 import { ConfirmModal } from "@components/ConfirmModal";
 import { ConfirmModalProps } from "@vencord/discord-types";
 import { openModal } from "@webpack/common";
@@ -17,10 +18,10 @@ import { relaunch } from "./native";
 export function promptToRestart(
     type: "relaunch" | "reload",
     {
-        title = "Restart Required",
-        subtitle = "A restart is required to apply this change",
-        confirmText = "Restart now",
-        cancelText = "Later!",
+        title = t("Restart Required"),
+        subtitle = t("A restart is required to apply this change"),
+        confirmText = t("Restart now"),
+        cancelText = t("Later!"),
         ...props
     }: Partial<ConfirmModalProps> = {}
 ) {

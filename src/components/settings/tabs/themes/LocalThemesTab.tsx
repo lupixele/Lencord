@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
+import { useT } from "@api/i18n";
 import { isPluginEnabled } from "@api/PluginManager";
 import { Settings, useSettings } from "@api/Settings";
 import { Card } from "@components/Card";
@@ -106,6 +107,7 @@ function useDropFile(refreshThemes: Function) {
 }
 
 export function LocalThemesTab() {
+    const { t } = useT();
     const settings = useSettings(["enabledThemes"]);
 
     const fileInputRef = useRef<HTMLInputElement>(null);
@@ -127,22 +129,22 @@ export function LocalThemesTab() {
     return (
         <Flex flexDirection="column" gap="1em">
             <Card>
-                <Heading className={Margins.bottom8}>Find Themes:</Heading>
+                <Heading className={Margins.bottom8}>{t("Find Themes:")}</Heading>
                 <Flex gap="0.4em" flexDirection="column" justifyContent="flex-start" className={Margins.bottom8}>
-                    <span>&ndash; <Link href="https://betterdiscord.app/themes">BetterDiscord theme list</Link></span>
-                    <span>&ndash; <Link href="https://github.com/search?q=discord+theme">GitHub</Link></span>
+                    <span>&ndash; <Link href="https://betterdiscord.app/themes">{t("BetterDiscord theme list")}</Link></span>
+                    <span>&ndash; <Link href="https://github.com/search?q=discord+theme">{t("GitHub")}</Link></span>
                 </Flex>
-                <Paragraph>If using the BD site, click on "Download" and place the downloaded .theme.css file into your themes folder.</Paragraph>
+                <Paragraph>{t("If using the BD site, click on \"Download\" and place the downloaded .theme.css file into your themes folder.")}</Paragraph>
             </Card>
 
             <Card>
-                <Heading className={Margins.bottom8}>External Resources</Heading>
-                <Paragraph>For security reasons, loading resources (styles, fonts, images, ...) from most sites is blocked.</Paragraph>
-                <Paragraph>Make sure all your assets are hosted on GitHub, GitLab, Codeberg, Imgur, Discord or Google Fonts.</Paragraph>
+                <Heading className={Margins.bottom8}>{t("External Resources")}</Heading>
+                <Paragraph>{t("For security reasons, loading resources (styles, fonts, images, ...) from most sites is blocked.")}</Paragraph>
+                <Paragraph>{t("Make sure all your assets are hosted on GitHub, GitLab, Codeberg, Imgur, Discord or Google Fonts.")}</Paragraph>
             </Card>
 
             <section>
-                <Heading className={Margins.bottom8}>Local Themes</Heading>
+                <Heading className={Margins.bottom8}>{t("Local Themes")}</Heading>
                 <QuickActionCard>
                     <>
                         {IS_WEB ?
@@ -150,7 +152,7 @@ export function LocalThemesTab() {
                                 <QuickAction
                                     text={
                                         <span>
-                                            Upload Theme
+                                            {t("Upload Theme")}
                                             <FileInput
                                                 ref={fileInputRef}
                                                 onChange={async e => {
@@ -167,25 +169,25 @@ export function LocalThemesTab() {
                                 />
                             ) : (
                                 <QuickAction
-                                    text="Open Themes Folder"
+                                    text={t("Open Themes Folder")}
                                     action={() => VencordNative.themes.openFolder()}
                                     Icon={FolderIcon}
                                 />
                             )}
                         <QuickAction
-                            text="Load missing Themes"
+                            text={t("Load missing Themes")}
                             action={refreshLocalThemes}
                             Icon={RestartIcon}
                         />
                         <QuickAction
-                            text="Edit QuickCSS"
+                            text={t("Edit QuickCSS")}
                             action={() => VencordNative.quickCss.openEditor()}
                             Icon={PaintbrushIcon}
                         />
 
                         {isPluginEnabled(ClientThemePlugin.name) && (
                             <QuickAction
-                                text="Edit ClientTheme"
+                                text={t("Edit ClientTheme")}
                                 action={() => openPluginModal(ClientThemePlugin)}
                                 Icon={PencilIcon}
                             />

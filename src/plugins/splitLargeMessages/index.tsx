@@ -6,6 +6,7 @@
 
 import { ChatBarButton, ChatBarButtonFactory } from "@api/ChatButtons";
 import { ApplicationCommandInputType, ApplicationCommandOptionType, findOption, sendBotMessage } from "@api/Commands";
+import { t, useT } from "@api/i18n";
 import { definePluginSettings } from "@api/Settings";
 import { Paragraph } from "@components/Paragraph";
 import { Devs } from "@utils/constants";
@@ -76,7 +77,7 @@ async function sendChunkedMessage(channelId: string, fullText: string, includePe
             logger.error("Failed to send split part", err);
             const unsent = chunks.slice(sentCount).join("\n");
             if (unsent) {
-                await copyWithToast(unsent, "Sending interrupted — copied remaining parts to clipboard");
+                await copyWithToast(unsent, t("Sending interrupted — copied remaining parts to clipboard"));
             }
             return;
         }
@@ -84,6 +85,7 @@ async function sendChunkedMessage(channelId: string, fullText: string, includePe
 }
 
 function LongMessageModal(modalProps: RenderModalProps) {
+    const { t } = useT();
     const [text, setText] = useState("");
     const [sending, setSending] = useState(false);
     const limit = getCharLimit();
@@ -95,22 +97,22 @@ function LongMessageModal(modalProps: RenderModalProps) {
         setSending(true);
         modalProps.onClose();
         await sendChunkedMessage(channel.id, text, settings.store.preserveReply);
-        showToast({ text: `Sent ${parts.length} part${parts.length === 1 ? "" : "s"}`, variant: "success" });
+        showToast({ text: t("Sent {count} parts", { count: parts.length }), variant: "success" });
     }
 
     return (
         <Modal
             {...modalProps}
-            title="Send Long Message"
-            subtitle={`Splits automatically into ${limit}-character parts while preserving formatting.`}
+            title={t("Send Long Message")}
+            subtitle={t("Splits automatically into {limit}-character parts while preserving formatting.", { limit })}
             actions={[
                 {
-                    text: "Cancel",
+                    text: t("Cancel"),
                     variant: "secondary",
                     onClick: modalProps.onClose
                 },
                 {
-                    text: sending ? "Sending..." : `Send${parts.length > 1 ? ` (${parts.length} parts)` : ""}`,
+                    text: sending ? t("Sending...") : (parts.length > 1 ? t("Send ({count} parts)", { count: parts.length }) : t("Send")),
                     variant: "primary",
                     disabled: !text.trim() || sending,
                     onClick: handleSend
@@ -121,12 +123,12 @@ function LongMessageModal(modalProps: RenderModalProps) {
                 <TextArea
                     value={text}
                     onChange={setText}
-                    placeholder="Write or paste a message of any length..."
+                    placeholder={t("Write or paste a message of any length...")}
                     rows={10}
                     autoFocus
                 />
                 <Paragraph size="xs" color="text-muted">
-                    {text.length} characters • {parts.length} message part{parts.length === 1 ? "" : "s"} (limit {limit}/part)
+                    {t("{chars} characters • {parts} message parts (limit {limit}/part)", { chars: text.length, parts: parts.length, limit })}
                 </Paragraph>
             </div>
         </Modal>
@@ -134,10 +136,11 @@ function LongMessageModal(modalProps: RenderModalProps) {
 }
 
 const LongMessageChatButton: ChatBarButtonFactory = ({ isMainChat }) => {
+    const { t } = useT();
     if (!isMainChat) return null;
     return (
         <ChatBarButton
-            tooltip="Send Long Message (Auto-Split)"
+            tooltip={t("Send Long Message (Auto-Split)")}
             onClick={() => openModal(props => <LongMessageModal {...props} />)}
         >
             <SplitIcon />
@@ -180,7 +183,7 @@ export default definePlugin({
                 const limit = getCharLimit();
                 const parts = splitMessageContent(text, limit);
                 sendBotMessage(ctx.channel.id, {
-                    content: `Sending ${parts.length} message part${parts.length === 1 ? "" : "s"}...`
+                    content: t("Sending {count} message parts...", { count: parts.length })
                 });
                 void sendChunkedMessage(ctx.channel.id, text, settings.store.preserveReply);
             }

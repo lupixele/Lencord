@@ -6,6 +6,7 @@
 
 import "./styles.css";
 
+import { useT } from "@api/i18n";
 import { useSettings } from "@api/Settings";
 import ErrorBoundary from "@components/ErrorBoundary";
 import { PaintbrushIcon } from "@components/Icons";
@@ -27,6 +28,7 @@ import { settings } from "./settings";
 const HeaderBarIcon = findComponentByCodeLazy(".HEADER_BAR_BADGE_BOTTOM,", 'position:"bottom"');
 
 function ThemeToggleHeaderButton() {
+    const { t } = useT();
     const {
         showHeaderButton,
         toggleLocalAndOnlineThemes,
@@ -52,7 +54,7 @@ function ThemeToggleHeaderButton() {
     return (
         <HeaderBarIcon
             onClick={() => toggleThemes({ toggleLocalAndOnlineThemes, toggleQuickCss, showToast })}
-            tooltip={themesEnabled ? "Disable Themes" : "Enable Themes"}
+            tooltip={themesEnabled ? t("Disable Themes") : t("Enable Themes")}
             tooltipKeyboardShortcut={shortcut}
             icon={({ colorClass }: { colorClass?: string; }) => (
                 <PaintbrushIcon

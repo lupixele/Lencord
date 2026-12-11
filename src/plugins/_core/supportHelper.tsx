@@ -16,6 +16,7 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
+import { t, useT } from "@api/i18n";
 import { isPluginEnabled } from "@api/PluginManager";
 import { definePluginSettings } from "@api/Settings";
 import { getUserSettingLazy } from "@api/UserSettings";
@@ -152,13 +153,14 @@ const settings = definePluginSettings({}).withPrivateSettings<{
 }>();
 
 function DevBuildConfirmModal(props: RenderModalProps) {
+    const { t } = useT();
     const s = settings.use(["dismissedDevBuildWarning"]);
 
     return (
         <ConfirmModal
             {...props}
-            title="Hold on!"
-            confirmText="Understood"
+            title={t("Hold on!")}
+            confirmText={t("Understood")}
             variant="primary"
             checkboxProps={{
                 checked: s.dismissedDevBuildWarning === true,
@@ -183,8 +185,8 @@ function showUnsupportedBuildModal() {
     openModal(props => (
         <ConfirmModal
             {...props}
-            title="Hold on!"
-            confirmText="OK"
+            title={t("Hold on!")}
+            confirmText={t("OK")}
             variant="primary"
         >
             <div>
@@ -202,22 +204,23 @@ export function showUnsupportedVesktopVersionModal(force = false) {
     if (!force && settings.store.dismissedOutdatedVesktopWarning) return;
 
     const Modal = (modalProps: RenderModalProps) => {
+        const { t } = useT();
         const { dismissedOutdatedVesktopWarning } = settings.use(["dismissedOutdatedVesktopWarning"]);
         return (
             <ConfirmModal
                 {...modalProps}
 
-                title="Outdated Vesktop"
+                title={t("Outdated Vesktop")}
                 subtitle={
                     <Flex flexDirection="column">
                         <Paragraph>Your Vesktop is severely outdated. You will run into many issues like broken functionality & crashes. It is vital to keep your Vesktop up to date.</Paragraph>
                         <Paragraph>If you are on <strong>NixOS</strong>: NixOS ships an ancient, broken Vesktop version. Switch to nixos-unstable or use the Flatpak or AppImage.</Paragraph>
                     </Flex>
                 }
-                confirmText="Update now"
+                confirmText={t("Update now")}
                 variant="primary"
                 checkboxProps={force ? undefined : {
-                    label: "Don't show this again",
+                    label: t("Don't show this again"),
                     checked: dismissedOutdatedVesktopWarning ?? false,
                     onChange: checked => settings.store.dismissedOutdatedVesktopWarning = checked,
                 }}

@@ -42,12 +42,14 @@ const rawSettings: Record<string, any> = {
 for (const site of SITE_RULES) {
     rawSettings[`enable_${site.id}`] = {
         type: OptionType.BOOLEAN,
+        displayName: `Fix ${site.name} links`,
         description: `Fix ${site.name} links`,
         default: site.enabledByDefault
     };
     if (site.mirrors.length > 1) {
         rawSettings[`mirror_${site.id}`] = {
             type: OptionType.SELECT,
+            displayName: `${site.name} mirror service`,
             description: `${site.name} mirror service`,
             options: site.mirrors.map((m, idx) => ({
                 label: m.label,

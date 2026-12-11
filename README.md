@@ -21,11 +21,15 @@ The cutest Discord client mod
 -   Privacy friendly: blocks Discord analytics & crash reporting out of the box and has no telemetry
 -   Maintained very actively, broken plugins are usually fixed within 12 hours
 -   Settings sync: Keep your plugins and their settings synchronised between devices / apps (optional)
+-   Full Discord multi-language support: Translates Lencord Settings, tabs, all plugins, plugin settings, tags, and slash commands across all 33 Discord locales (including Arabic RTL and an independent Language override)
 
 
 ## Installing / Uninstalling
 
 Download and run **[Lencord Installer](https://github.com/lupixele/LencordInstaller/releases/latest)** (`LencordInstaller.exe` on Windows or `LencordInstaller-linux` on Linux). Once installed, Discord's built-in updater automatically receives updates from this fork whenever upstream Vencord or custom changes ship.
+
+> [!NOTE]
+> **Discord Phoenix (Rust) Compatibility:** Discord's Phoenix Early Access client is a compiled native Rust/GPUI binary (`phoenix-*`) with no Electron runtime or `resources/app.asar`, so Electron JavaScript/CSS client mods like Lencord cannot inject into Phoenix itself. If you toggled **Switch to Phoenix** while an Electron (`app-*`) build is also present, **Lencord Installer** detects `[Phoenix / Rust]` and switches `launcher_settings.toml` (`distribution = "app"`) back to Electron on Install/Repair or via **Switch to Electron** (`-switch-electron`).
 
 ## Custom Lencord Plugins
 

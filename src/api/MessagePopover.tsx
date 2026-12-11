@@ -21,6 +21,7 @@ import { IconComponent, IconProps } from "@utils/types";
 import { Message } from "@vencord/discord-types";
 import type { ComponentType, HTMLProps, ReactElement } from "react";
 
+import { useT } from "./i18n";
 import { useSettings } from "./Settings";
 
 export interface MessagePopoverButtonItem extends HTMLProps<HTMLDivElement> {
@@ -72,8 +73,17 @@ interface PopoverProps {
 }
 
 function PopoverButton({ Component, message, render }: PopoverProps & { render: MessagePopoverButtonFactory; }) {
+    const { t } = useT();
     const item = render(message);
-    return item && <Component {...item} />;
+    if (!item) return null;
+
+    const localizedItem: MessagePopoverButtonItem = {
+        ...item,
+        label: t(item.label),
+        ...(item.ariaLabel ? { ariaLabel: t(item.ariaLabel) } : {}),
+    };
+
+    return <Component {...localizedItem} />;
 }
 
 function VencordPopoverButtons({ Component, message }: PopoverProps) {

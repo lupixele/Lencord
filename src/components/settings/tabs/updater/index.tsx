@@ -16,6 +16,7 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
+import { useT } from "@api/i18n";
 import { useSettings } from "@api/Settings";
 import { Button } from "@components/Button";
 import { Card } from "@components/Card";
@@ -65,10 +66,11 @@ function VesktopSection() {
 }
 
 function Updater() {
+    const { t } = useT();
     const settings = useSettings(["autoUpdate", "autoUpdateNotification"]);
 
     const [repo, err, repoPending] = useAwaiter(getRepo, {
-        fallbackValue: "Loading...",
+        fallbackValue: t("Loading..."),
         onError: e => UpdateLogger.error("Failed to retrieve repo", err)
     });
 
@@ -83,15 +85,15 @@ function Updater() {
 
             <div className="vc-settings-switches">
                 <FormSwitch
-                    title="Automatically update"
-                    description="Automatically update Lencord without confirmation prompt"
+                    title={t("Automatically update")}
+                    description={t("Automatically update Lencord without confirmation prompt")}
                     value={settings.autoUpdate}
                     onChange={(v: boolean) => settings.autoUpdate = v}
                     hideBorder
                 />
                 <FormSwitch
-                    title="Get notified when an automatic update completes"
-                    description="Show a notification when Lencord automatically updates"
+                    title={t("Get notified when an automatic update completes")}
+                    description={t("Show a notification when Lencord automatically updates")}
                     value={settings.autoUpdateNotification}
                     onChange={(v: boolean) => settings.autoUpdateNotification = v}
                     disabled={!settings.autoUpdate}
@@ -99,13 +101,13 @@ function Updater() {
                 />
             </div>
 
-            <Heading className={classes(Margins.top20, Margins.bottom8)}>Repo</Heading>
+            <Heading className={classes(Margins.top20, Margins.bottom8)}>{t("Repo")}</Heading>
 
             <Paragraph>
                 {repoPending
                     ? repo
                     : err
-                        ? "Failed to retrieve - check console"
+                        ? t("Failed to retrieve - check console")
                         : (
                             <Link href={repo}>
                                 {repo.split("/").slice(-2).join("/")}
@@ -118,7 +120,7 @@ function Updater() {
 
             <Divider className={classes(Margins.top16, Margins.bottom16)} />
 
-            <Heading className={Margins.bottom8}>Updates</Heading>
+            <Heading className={Margins.bottom8}>{t("Updates")}</Heading>
 
             {isNewer
                 ? <Newer {...commonProps} />

@@ -16,6 +16,7 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
+import { useT } from "@api/i18n";
 import { isSettingDisabled } from "@api/PluginManager";
 import { OptionType, PluginSettingBigIntDef, PluginSettingNumberDef } from "@utils/types";
 import { React, TextInput, useState } from "@webpack/common";
@@ -25,6 +26,8 @@ import { resolveError, SettingProps, SettingsSection, useSettingState } from "./
 const MAX_SAFE_NUMBER = BigInt(Number.MAX_SAFE_INTEGER);
 
 export function NumberSetting({ setting, pluginSettings, definedSettings, id, onChange }: SettingProps<PluginSettingNumberDef | PluginSettingBigIntDef>) {
+    const { t } = useT();
+
     function serialize(value: any) {
         if (setting.type === OptionType.BIGINT) return BigInt(value);
         return Number(value);
@@ -37,8 +40,8 @@ export function NumberSetting({ setting, pluginSettings, definedSettings, id, on
         const { min, max } = setting;
         if ((min == null || value >= min) && (max == null || value <= max)) return null;
 
-        if (min != null && max != null) return `Value must be between ${min} and ${max}`;
-        return min != null ? `Value must be at least ${min}` : `Value must be at most ${max}`;
+        if (min != null && max != null) return t("Value must be between {min} and {max}", { min: String(min), max: String(max) });
+        return min != null ? t("Value must be at least {min}", { min: String(min) }) : t("Value must be at most {max}", { max: String(max!) });
     }
 
     function handleChange(newValue: any) {
@@ -62,7 +65,7 @@ export function NumberSetting({ setting, pluginSettings, definedSettings, id, on
             <TextInput
                 type="number"
                 pattern="-?[0-9]+"
-                placeholder={setting.placeholder ?? "Enter a number"}
+                placeholder={t(setting.placeholder ?? "Enter a number")}
                 value={state}
                 onChange={handleChange}
                 disabled={isSettingDisabled(definedSettings, setting)}

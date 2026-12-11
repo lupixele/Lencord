@@ -1,0 +1,20 @@
+.vc-settings-tab[dir="rtl"],
+.vc-plugin-modal-rtl[dir="rtl"] {
+    direction: rtl;
+    text-align: right;
+}
+
+.vc-settings-tab[dir="rtl"] .vc-addon-header,
+.vc-settings-tab[dir="rtl"] .vc-plugins-setting-content,
+.vc-settings-tab[dir="rtl"] .vc-plugins-filter-controls,
+.vc-plugin-modal-rtl[dir="rtl"] .vc-plugin-modal-header {
+    direction: rtl;
+}
+
+.vc-settings-tab[dir="rtl"] code,
+.vc-settings-tab[dir="rtl"] pre,
+.vc-plugin-modal-rtl[dir="rtl"] code,
+.vc-plugin-modal-rtl[dir="rtl"] pre {
+    direction: ltr;
+    unicode-bidi: embed;
+}

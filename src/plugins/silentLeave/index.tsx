@@ -5,6 +5,7 @@
  */
 
 import { NavContextMenuPatchCallback } from "@api/ContextMenu";
+import { t } from "@api/i18n";
 import { definePluginSettings } from "@api/Settings";
 import { NoEntrySignIcon } from "@components/Icons";
 import { Devs } from "@utils/constants";
@@ -33,10 +34,10 @@ async function leaveGroupSilently(channelId: string) {
         if (SelectedChannelStore.getChannelId() === channelId) {
             NavigationRouter.transitionTo("/channels/@me");
         }
-        showToast({ text: "Left group DM silently", variant: "success" });
+        showToast({ text: t("Left group DM silently"), variant: "success" });
     } catch (err) {
         logger.error("Failed to leave group DM silently", err);
-        showToast({ text: "Failed to leave group DM silently", variant: "critical" });
+        showToast({ text: t("Failed to leave group DM silently"), variant: "critical" });
     }
 }
 
@@ -46,7 +47,7 @@ const gdmContextPatch: NavContextMenuPatchCallback = (children, { channel }: { c
     children.push(
         <Menu.MenuItem
             id="vc-silent-leave-gdm"
-            label="Leave Group Silently"
+            label={t("Leave Group Silently")}
             color="danger"
             icon={NoEntrySignIcon}
             leadingAccessory={{ type: "icon", icon: NoEntrySignIcon }}

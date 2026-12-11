@@ -6,6 +6,7 @@
 
 import { NavContextMenuPatchCallback } from "@api/ContextMenu";
 import * as DataStore from "@api/DataStore";
+import { t, useT } from "@api/i18n";
 import { showNotification } from "@api/Notifications";
 import { definePluginSettings } from "@api/Settings";
 import { Button } from "@components/Button";
@@ -85,13 +86,18 @@ const settings = definePluginSettings({
     },
     openLog: {
         type: OptionType.COMPONENT,
-        component: () => (
-            <Button onClick={() => openModal(props => <ActivityLogModal onClose={props.onClose} />)}>
-                View Activity Log ({activityLog.length})
-            </Button>
-        )
+        component: () => <OpenActivityLogButton />
     }
 });
+
+function OpenActivityLogButton() {
+    const { t } = useT();
+    return (
+        <Button onClick={() => openModal(props => <ActivityLogModal onClose={props.onClose} />)}>
+            {t("View Activity Log ({count})", { count: activityLog.length })}
+        </Button>
+    );
+}
 
 function isWatched(userId: string): boolean {
     if (!userId || userId === AuthenticationStore.getId()) return false;
@@ -118,8 +124,8 @@ function describePlace(channelId?: string): string {
     if (!channelId) return "";
     const ch = ChannelStore.getChannel(channelId);
     if (!ch) return "";
-    if (ch.isDM()) return "DM";
-    if (ch.isGroupDM()) return ch.name || "Group DM";
+    if (ch.isDM()) return t("Direct Message");
+    if (ch.isGroupDM()) return ch.name || t("Group DM");
     const guild = ch.guild_id ? GuildStore.getGuild(ch.guild_id) : null;
     return guild ? `${guild.name} #${ch.name}` : `#${ch.name}`;
 }
@@ -134,26 +140,29 @@ function isViewingChannel(channelId?: string): boolean {
 }
 
 function ActivityLogModal({ onClose }: { onClose: () => void; }) {
+    const { t } = useT();
     const [, setTick] = useState(0);
 
     return (
         <Modal
             transitionState={1}
             onClose={onClose}
-            title="Watched User Activity Log"
-            subtitle={`${watchedUsers.size} individually watched user(s)${settings.store.watchAllFriends ? " + all friends" : ""}.`}
+            title={t("Watched User Activity Log")}
+            subtitle={settings.store.watchAllFriends
+                ? t("{count} individually watched users + all friends", { count: watchedUsers.size })
+                : t("{count} individually watched users", { count: watchedUsers.size })}
             actions={[
                 {
-                    text: "Clear Log",
+                    text: t("Clear Log"),
                     variant: "secondary",
                     disabled: activityLog.length === 0,
                     onClick: () => {
                         activityLog.length = 0;
-                        setTick(t => t + 1);
+                        setTick(tick => tick + 1);
                     }
                 },
                 {
-                    text: "Close",
+                    text: t("Close"),
                     variant: "primary",
                     onClick: onClose
                 }
@@ -162,7 +171,7 @@ function ActivityLogModal({ onClose }: { onClose: () => void; }) {
             <div style={{ display: "flex", flexDirection: "column", gap: "6px", maxHeight: "320px", overflowY: "auto" }}>
                 {activityLog.length === 0 && (
                     <Paragraph size="sm" color="text-muted">
-                        No watched user events recorded yet. Right-click any user and choose "Watch Activity".
+                        {t("No watched user events recorded yet. Right-click any user and choose Watch Activity.")}
                     </Paragraph>
                 )}
                 {activityLog.map(item => (
@@ -193,7 +202,7 @@ function ActivityLogModal({ onClose }: { onClose: () => void; }) {
                                     onClose();
                                 }}
                             >
-                                Jump
+                                {t("Jump")}
                             </Button>
                         )}
                     </div>
@@ -206,11 +215,11 @@ function ActivityLogModal({ onClose }: { onClose: () => void; }) {
 async function toggleWatchUser(user: User) {
     if (watchedUsers.has(user.id)) {
         watchedUsers.delete(user.id);
-        showToast({ text: `Stopped watching ${getDisplayName(user.id, user)}`, variant: "default" });
+        showToast({ text: t("Stopped watching {user}", { user: getDisplayName(user.id, user) }), variant: "default" });
     } else {
         watchedUsers.add(user.id);
         lastStatus.set(user.id, PresenceStore.getStatus(user.id) ?? "offline");
-        showToast({ text: `Watching activity for ${getDisplayName(user.id, user)}`, variant: "success" });
+        showToast({ text: t("Watching activity for {user}", { user: getDisplayName(user.id, user) }), variant: "success" });
     }
     await DataStore.set(DATA_KEY, Array.from(watchedUsers));
 }
@@ -222,7 +231,7 @@ const userContextPatch: NavContextMenuPatchCallback = (children, { user }: { use
     children.push(
         <Menu.MenuItem
             id="vc-watch-user-activity"
-            label={watching ? "Stop Watching Activity" : "Watch Activity"}
+            label={watching ? t("Stop Watching Activity") : t("Watch Activity")}
             icon={watching ? EyeIcon : LogIcon}
             leadingAccessory={{ type: "icon", icon: watching ? EyeIcon : LogIcon }}
             action={() => void toggleWatchUser(user)}
@@ -275,14 +284,14 @@ export default definePlugin({
             lastStatus.set(userId, status);
             if (prev === undefined || prev === status) return;
 
-            const name = getDisplayName(userId);
-            const detail = `Status: ${prev} → ${status}`;
-            addLogEntry({ userId, name, kind: "status", detail });
+            const displayName = getDisplayName(userId);
+            const detail = t("Status: {prev} -> {next}", { prev, next: status });
+            addLogEntry({ userId, name: displayName, kind: "status", detail });
 
             const fullUser = UserStore.getUser(userId);
             showNotification({
-                title: `${name} is now ${status}`,
-                body: `Previous status: ${prev}`,
+                title: t("{user} is now {status}", { user: displayName, status }),
+                body: t("Previous status: {prev}", { prev }),
                 icon: fullUser?.getAvatarURL(undefined, 128, false)
             });
         },
@@ -296,15 +305,15 @@ export default definePlugin({
             if (now - (typingCooldown.get(key) ?? 0) < cooldownMs) return;
             typingCooldown.set(key, now);
 
-            const name = getDisplayName(userId);
+            const displayName = getDisplayName(userId);
             const place = describePlace(channelId);
-            const detail = `Typing${place ? ` in ${place}` : ""}`;
-            addLogEntry({ userId, name, kind: "typing", detail, channelId });
+            const detail = place ? t("Typing in {place}", { place }) : t("Typing");
+            addLogEntry({ userId, name: displayName, kind: "typing", detail, channelId });
 
             const fullUser = UserStore.getUser(userId);
             showNotification({
-                title: `${name} is typing`,
-                body: place || "Open chat",
+                title: t("{user} is typing", { user: displayName }),
+                body: place || t("Open chat"),
                 icon: fullUser?.getAvatarURL(undefined, 128, false),
                 onClick: () => ChannelRouter.transitionToChannel(channelId)
             });
@@ -315,15 +324,15 @@ export default definePlugin({
             const userId = message.author.id;
             if (!isWatched(userId) || isViewingChannel(channelId)) return;
 
-            const name = getDisplayName(userId, message.author);
+            const displayName = getDisplayName(userId, message.author);
             const place = describePlace(channelId);
-            const preview = message.content?.trim() || "[Attachment / Embed]";
+            const preview = message.content?.trim() || t("[Attachment / Embed]");
             const detail = `${place ? `[${place}] ` : ""}${preview}`;
-            addLogEntry({ userId, name, kind: "message", detail, channelId });
+            addLogEntry({ userId, name: displayName, kind: "message", detail, channelId });
 
             const fullUser = UserStore.getUser(userId) ?? message.author;
             showNotification({
-                title: `${name}${place ? ` • ${place}` : ""}`,
+                title: `${displayName}${place ? ` • ${place}` : ""}`,
                 body: preview.slice(0, 140),
                 icon: fullUser?.getAvatarURL(undefined, 128, false),
                 onClick: () => ChannelRouter.transitionToChannel(channelId)

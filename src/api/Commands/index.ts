@@ -16,6 +16,7 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
+import { onLocaleChange, t } from "@api/i18n";
 import { Logger } from "@utils/Logger";
 import { makeCodeblock } from "@utils/text";
 import { CommandArgument, CommandContext, CommandOption } from "@vencord/discord-types";
@@ -48,12 +49,26 @@ export let RequiredMessageOption: CommandOption = ReqPlaceholder;
 
 let idCounter = 99;
 
+let localeSubscriptionRegistered = false;
+const untranslatedDescriptions = new WeakMap<object, string>();
+const untranslatedChoiceNames = new WeakMap<object, string>();
+
+function refreshLocalizedCommands() {
+    for (const cmd of Object.values(commands)) {
+        prepareOption(cmd);
+    }
+}
+
 export const _init = function (cmds: VencordCommand[]) {
     try {
         BUILT_IN = cmds;
         OptionalMessageOption = cmds.find(c => (c.untranslatedName || c.displayName) === "shrug")!.options![0];
         RequiredMessageOption = cmds.find(c => (c.untranslatedName || c.displayName) === "me")!.options![0];
         idCounter = Math.abs(BUILT_IN.map(x => Number(x.id)).sort((x, y) => x - y)[0]) + 1;
+        if (!localeSubscriptionRegistered) {
+            localeSubscriptionRegistered = true;
+            onLocaleChange(refreshLocalizedCommands);
+        }
     } catch (e) {
         new Logger("CommandsAPI").error("Failed to load CommandsApi", e, " - cmds is", cmds);
     }
@@ -97,12 +112,24 @@ export const _handleCommand = function (cmd: VencordCommand, args: CommandArgume
  */
 export function prepareOption<O extends CommandOption | VencordCommand>(opt: O): O {
     opt.displayName ||= opt.name;
-    opt.displayDescription ||= opt.description;
+    let sourceDesc = untranslatedDescriptions.get(opt);
+    if (sourceDesc === undefined) {
+        sourceDesc = opt.description;
+        untranslatedDescriptions.set(opt, sourceDesc);
+    }
+    opt.displayDescription = t(sourceDesc);
     opt.options?.forEach((opt, i, opts) => {
         // See comment above Placeholders
         if (opt === OptPlaceholder) opts[i] = OptionalMessageOption;
         else if (opt === ReqPlaceholder) opts[i] = RequiredMessageOption;
-        opt.choices?.forEach(x => x.displayName ||= x.name);
+        opt.choices?.forEach(x => {
+            let sourceName = untranslatedChoiceNames.get(x);
+            if (sourceName === undefined) {
+                sourceName = x.name;
+                untranslatedChoiceNames.set(x, sourceName);
+            }
+            x.displayName = t(sourceName);
+        });
 
         prepareOption(opts[i]);
     });

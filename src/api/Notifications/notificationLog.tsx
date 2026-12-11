@@ -17,6 +17,7 @@
 */
 
 import * as DataStore from "@api/DataStore";
+import { useT } from "@api/i18n";
 import { Settings } from "@api/Settings";
 import { Paragraph } from "@components/Paragraph";
 import { openNotificationSettingsModal } from "@components/settings/tabs/vencord/NotificationSettings";
@@ -135,12 +136,14 @@ function NotificationEntry({ data }: { data: PersistentNotificationData; }) {
 }
 
 export function NotificationLog({ log, pending }: { log: PersistentNotificationData[], pending: boolean; }) {
+    const { t } = useT();
+
     if (!log.length && !pending)
         return (
             <div>
                 <div className={cl("empty")} />
                 <Paragraph style={{ textAlign: "center" }}>
-                    No notifications yet
+                    {t("No notifications yet")}
                 </Paragraph>
             </div>
         );
@@ -158,28 +161,31 @@ export function NotificationLog({ log, pending }: { log: PersistentNotificationD
 }
 
 function LogModal(props: RenderModalProps) {
+    const { t } = useT();
     const [log, pending] = useLogs();
 
     return (
         <Modal
             {...props}
             size="xl"
-            title="Notification Log"
+            title={t("Notification Log")}
             actions={[
                 {
-                    text: "Notification Settings",
+                    text: t("Notification Settings"),
                     variant: "primary",
                     onClick: openNotificationSettingsModal
                 },
                 {
-                    text: "Clear Notification Log",
+                    text: t("Clear Notification Log"),
                     variant: "critical-primary",
                     disabled: !log.length,
                     onClick() {
                         confirmAction({
-                            title: "Are you sure?",
-                            subtitle: `This will permanently remove ${log.length} notification${log.length === 1 ? "" : "s"}. This action cannot be undone.`,
-                            confirmText: "Do it!",
+                            title: t("Are you sure?"),
+                            subtitle: log.length === 1
+                                ? t("This will permanently remove 1 notification. This action cannot be undone.")
+                                : t("This will permanently remove {count} notifications. This action cannot be undone.", { count: log.length }),
+                            confirmText: t("Do it!"),
                             async onConfirm() {
                                 await DataStore.set(KEY, []);
                                 signals.forEach(x => x());

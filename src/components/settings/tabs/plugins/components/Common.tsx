@@ -4,10 +4,10 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
+import { t, useT } from "@api/i18n";
 import { Paragraph } from "@components/Paragraph";
 import { classNameFactory } from "@utils/css";
 import { classes } from "@utils/misc";
-import { wordsFromCamel, wordsToTitle } from "@utils/text";
 import { DefinedSettings, PluginSettingDefCommon } from "@utils/types";
 import { useEffect, useState } from "@webpack/common";
 import { PropsWithChildren } from "react";
@@ -38,9 +38,9 @@ export function useSettingState<T>(value: T) {
 }
 
 export function resolveError(isValidResult: boolean | string) {
-    if (typeof isValidResult === "string") return isValidResult;
+    if (typeof isValidResult === "string") return t(isValidResult);
 
-    return isValidResult ? null : "Invalid input provided";
+    return isValidResult ? null : t("Invalid input provided");
 }
 
 interface SettingsSectionProps extends PropsWithChildren {
@@ -53,12 +53,14 @@ interface SettingsSectionProps extends PropsWithChildren {
 }
 
 export function SettingsSection({ tag: Tag = "div", name, id, description, error, inlineSetting, children }: SettingsSectionProps) {
+    const { t, tSettingTitle } = useT();
+
     return (
         <Tag className={cl("section")}>
             <div className={classes(cl("content"), inlineSetting && cl("inline"))}>
                 <div className={cl("label")}>
-                    <Paragraph size="md" weight="medium" className={cl("title")}>{name ?? wordsToTitle(wordsFromCamel(id))}</Paragraph>
-                    {description && <Paragraph className={cl("description")}>{description}</Paragraph>}
+                    <Paragraph size="md" weight="medium" className={cl("title")}>{tSettingTitle(id, name)}</Paragraph>
+                    {description && <Paragraph className={cl("description")}>{t(description)}</Paragraph>}
                 </div>
                 {children}
             </div>

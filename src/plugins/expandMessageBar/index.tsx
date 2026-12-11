@@ -5,6 +5,7 @@
  */
 
 import { ChatBarButton, ChatBarButtonFactory } from "@api/ChatButtons";
+import { useT } from "@api/i18n";
 import { definePluginSettings } from "@api/Settings";
 import { managedStyleRootNode } from "@api/Styles";
 import { Devs } from "@utils/constants";
@@ -49,6 +50,7 @@ const ExpandIcon: IconComponent = ({ width = 20, height = 20, className }) => (
 );
 
 const ExpandMessageBarButton: ChatBarButtonFactory = ({ isMainChat }) => {
+    const { t } = useT();
     const [expanded, setExpanded] = useState(isExpanded);
     if (!isMainChat) return null;
 
@@ -60,7 +62,7 @@ const ExpandMessageBarButton: ChatBarButtonFactory = ({ isMainChat }) => {
 
     return (
         <ChatBarButton
-            tooltip={expanded ? "Collapse Message Bar" : "Expand Message Bar"}
+            tooltip={expanded ? t("Collapse Message Bar") : t("Expand Message Bar")}
             onClick={toggle}
         >
             <ExpandIcon />

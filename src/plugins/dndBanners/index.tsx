@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
+import { t } from "@api/i18n";
 import { showNotification } from "@api/Notifications";
 import { definePluginSettings } from "@api/Settings";
 import { Devs } from "@utils/constants";
@@ -102,24 +103,24 @@ function formatMessagePreview(message: GatewayMessage): string {
 
     if (message.attachments?.length) {
         return message.attachments.length === 1
-            ? `Sent an attachment: ${message.attachments[0].filename}`
-            : `Sent ${message.attachments.length} attachments`;
+            ? t("Sent an attachment: {name}", { name: message.attachments[0].filename })
+            : t("Sent {count} attachments", { count: message.attachments.length });
     }
 
     if (message.sticker_items?.length) {
-        return `Sent a sticker: ${message.sticker_items[0].name}`;
+        return t("Sent a sticker: {name}", { name: message.sticker_items[0].name });
     }
 
     if (message.embeds?.length) {
-        return message.embeds[0].title || "Sent an embed";
+        return message.embeds[0].title || t("Sent an embed");
     }
 
-    return "Sent a message";
+    return t("Sent a message");
 }
 
 export default definePlugin({
     name: "DnDBanners",
-    authors: [Devs.lupixele, { name: "Venus-Patches", id: 0n }],
+    authors: [Devs.lupixele, Devs.VenusPatches],
     description: "Shows silent in-app notification banners for new messages while your status is set to Do Not Disturb.",
     tags: ["Notifications", "Chat"],
     settings,
@@ -173,13 +174,13 @@ export default definePlugin({
             if (now - lastBannerAt < cooldownMs) return;
             lastBannerAt = now;
 
-            const authorName = message.author.global_name || message.author.globalName || message.author.username || "Unknown User";
+            const authorName = message.author.global_name || message.author.globalName || message.author.username || t("Unknown User");
             const guild = channel.guild_id ? GuildStore.getGuild(channel.guild_id) : undefined;
             const locationLabel = guild
                 ? `${guild.name} (#${channel.name || "channel"})`
                 : channel.isMultiUserDM()
-                    ? channel.name || "Group DM"
-                    : "Direct Message";
+                    ? channel.name || t("Group DM")
+                    : t("Direct Message");
 
             void showNotification({
                 title: `${authorName} — ${locationLabel}`,

@@ -16,6 +16,7 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
+import { getAllLocaleOptions, useT } from "@api/i18n";
 import { openNotificationLogModal } from "@api/Notifications/notificationLog";
 import { useSettings } from "@api/Settings";
 import { Divider } from "@components/Divider";
@@ -36,7 +37,7 @@ import { IS_WINDOWS } from "@utils/constants";
 import { isPluginDev } from "@utils/misc";
 import { relaunch } from "@utils/native";
 import { promptToRestart } from "@utils/promptToRestart";
-import { React, useMemo, UserStore } from "@webpack/common";
+import { React, Select, useMemo, UserStore } from "@webpack/common";
 
 import { DonateButtonComponent, isDonor } from "./DonateButton";
 import { MacOSVibrancySettings } from "./MacVibrancySettings";
@@ -56,14 +57,15 @@ type KeysOfType<Object, Type> = {
 }[keyof Object];
 
 function Switches() {
+    const { t } = useT();
     const settings = useSettings(["useQuickCss", "disableBackgroundOptimization", "enableReactDevtools", "frameless", "nativeTitleBar", "transparent", "winCtrlQ", "disableMinSize"]);
     const { disableAnalytics } = NoTrack.settings.use(["disableAnalytics"]);
 
     const Switches = [
         {
             key: "useQuickCss",
-            title: "Enable Custom CSS",
-            description: "Apply your configured QuickCSS"
+            title: t("Enable Custom CSS"),
+            description: t("Apply your configured QuickCSS")
         },
         {
             value: disableAnalytics,
@@ -72,42 +74,42 @@ function Switches() {
             },
             reactKey: "NoTrack::disableAnalytics",
             key: null!,
-            title: "Block Discord Analytics",
-            description: NoTrack.settings.def.disableAnalytics.description,
+            title: t("Block Discord Analytics"),
+            description: t(NoTrack.settings.def.disableAnalytics.description),
             restartRequired: NoTrack.settings.def.disableAnalytics.restartNeeded,
         },
         IS_DISCORD_DESKTOP && {
             key: "disableBackgroundOptimization",
-            title: "Disable Background Optimization",
-            description: "Keeps the app window updating even when it is not fully focused. Solves Discord unloading / disconnecting",
+            title: t("Disable Background Optimization"),
+            description: t("Keeps the app window updating even when it is not fully focused. Solves Discord unloading / disconnecting"),
             restartRequired: true
         },
         IS_DISCORD_DESKTOP && {
             key: "nativeTitleBar",
-            title: "Enable the system's title bar in addition to Discord's custom one",
+            title: t("Enable the system's title bar in addition to Discord's custom one"),
             restartRequired: true
         },
         !IS_WEB && {
             key: "transparent",
-            title: "Enable window transparency",
-            description: "A theme that supports transparency is required or this will do nothing. Stops the window from being resizable as a side effect",
+            title: t("Enable window transparency"),
+            description: t("A theme that supports transparency is required or this will do nothing. Stops the window from being resizable as a side effect"),
             restartRequired: true
         },
         IS_DISCORD_DESKTOP && {
             key: "disableMinSize",
-            title: "Disable minimum window size",
-            description: "Allows you to resize the window to any size, even smaller than Discord's minimum size",
+            title: t("Disable minimum window size"),
+            description: t("Allows you to resize the window to any size, even smaller than Discord's minimum size"),
             restartRequired: true
         },
         !IS_WEB && IS_WINDOWS && {
             key: "winCtrlQ",
-            title: "Register Ctrl+Q as shortcut to close Discord (Alternative to Alt+F4)",
+            title: t("Register Ctrl+Q as shortcut to close Discord (Alternative to Alt+F4)"),
             restartRequired: true
         },
         !IS_WEB && {
             key: "enableReactDevtools",
-            title: "Enable React Developer Tools",
-            description: "Mainly useful for plugin developers. Ignore this if you don't know what it is",
+            title: t("Enable React Developer Tools"),
+            description: t("Mainly useful for plugin developers. Ignore this if you don't know what it is"),
             restartRequired: true
         },
     ] satisfies Array<false | {
@@ -147,6 +149,8 @@ function Switches() {
 }
 
 function VencordSettings() {
+    const { t } = useT();
+    const languageSettings = useSettings(["language"]);
     const donateImage = useMemo(() =>
         Math.random() > 0.5 ? DEFAULT_DONATE_IMAGE : SHIGGY_DONATE_IMAGE,
         []
@@ -159,9 +163,9 @@ function VencordSettings() {
             {isDonor(user?.id)
                 ? (
                     <SpecialCard
-                        title="Donations"
-                        subtitle="Thank you for donating!"
-                        description="You can manage your perks at any time by messaging @vending.machine."
+                        title={t("Donations")}
+                        subtitle={t("Thank you for donating!")}
+                        description={t("You can manage your perks at any time by messaging @vending.machine.")}
                         cardImage={VENNIE_DONATOR_IMAGE}
                         backgroundImage={DONOR_BACKGROUND_IMAGE}
                         backgroundColor="#ED87A9"
@@ -171,8 +175,8 @@ function VencordSettings() {
                 )
                 : (
                     <SpecialCard
-                        title="Lencord (Vencord Fork)"
-                        description="Lencord is built on Vencord. Please consider supporting the development of upstream Vencord by donating!"
+                        title={t("Lencord (Vencord Fork)")}
+                        description={t("Lencord is built on Vencord. Please consider supporting the development of upstream Vencord by donating!")}
                         cardImage={donateImage}
                         backgroundImage={DONOR_BACKGROUND_IMAGE}
                         backgroundColor="#c3a3ce"
@@ -184,53 +188,53 @@ function VencordSettings() {
 
             {isPluginDev(user?.id) && (
                 <SpecialCard
-                    title="Contributions"
-                    subtitle="Thank you for contributing!"
-                    description="Since you've contributed to Vencord you now have a cool new badge!"
+                    title={t("Contributions")}
+                    subtitle={t("Thank you for contributing!")}
+                    description={t("Since you've contributed to Vencord you now have a cool new badge!")}
                     cardImage={COZY_CONTRIB_IMAGE}
                     backgroundImage={CONTRIB_BACKGROUND_IMAGE}
                     backgroundColor="#EDCC87"
-                    buttonTitle="See what you've contributed to"
+                    buttonTitle={t("See what you've contributed to")}
                     buttonOnClick={() => openContributorModal(user)}
                 />
             )}
 
             <section>
-                <Heading className={Margins.bottom8}>Quick Actions</Heading>
+                <Heading className={Margins.bottom8}>{t("Quick Actions")}</Heading>
 
                 <QuickActionCard>
                     <QuickAction
                         Icon={LogIcon}
-                        text="Notification Log"
+                        text={t("Notification Log")}
                         action={openNotificationLogModal}
                     />
                     <QuickAction
                         Icon={PaintbrushIcon}
-                        text="Edit QuickCSS"
+                        text={t("Edit QuickCSS")}
                         action={() => VencordNative.quickCss.openEditor()}
                     />
                     {!IS_WEB && (
                         <>
                             <QuickAction
                                 Icon={RestartIcon}
-                                text="Relaunch Discord"
+                                text={t("Relaunch Discord")}
                                 action={relaunch}
                             />
                             <QuickAction
                                 Icon={FolderIcon}
-                                text="Open Settings Folder"
+                                text={t("Open Settings Folder")}
                                 action={() => VencordNative.settings.openFolder()}
                             />
                         </>
                     )}
                     <QuickAction
                         Icon={GithubIcon}
-                        text="View Source Code"
+                        text={t("View Source Code")}
                         action={() => VencordNative.native.openExternal("https://github.com/" + gitRemote)}
                     />
                     {IS_DEV && <QuickAction
                         Icon={PaintbrushIcon}
-                        text="Open Component Playground"
+                        text={t("Open Component Playground")}
                         action={() => openPlayground()}
                     />}
                 </QuickActionCard>
@@ -239,11 +243,29 @@ function VencordSettings() {
             <Divider />
 
             <section className={Margins.top16}>
-                <Heading className={Margins.bottom8}>Settings</Heading>
+                <Heading className={Margins.bottom8}>{t("Language")}</Heading>
+                <Paragraph className={Margins.bottom8} style={{ color: "var(--text-muted)" }}>
+                    {t("Choose the language used for Lencord settings, tabs, and plugins.")}
+                </Paragraph>
+                <Select
+                    options={getAllLocaleOptions()}
+                    closeOnSelect={true}
+                    isSelected={v => v === (languageSettings.language || "auto")}
+                    select={v => {
+                        languageSettings.language = v;
+                    }}
+                    serialize={v => v}
+                />
+            </section>
+
+            <Divider className={Margins.top16} />
+
+            <section className={Margins.top16}>
+                <Heading className={Margins.bottom8}>{t("Settings")}</Heading>
                 <Paragraph className={Margins.bottom20} style={{ color: "var(--text-muted)" }}>
-                    Hint: You can change the position of this settings section in the{" "}
+                    {t("Hint: You can change the position of this settings section in the")}{" "}
                     <a onClick={() => openPluginModal(SettingsPlugin)}>
-                        settings of the Settings plugin
+                        {t("settings of the Settings plugin")}
                     </a>!
                 </Paragraph>
 

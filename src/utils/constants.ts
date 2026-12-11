@@ -717,6 +717,10 @@ export const Devs = /* #__PURE__*/ Object.freeze({
     lupixele: {
         name: "lupixele",
         id: 0n
+    },
+    VenusPatches: {
+        name: "Venus-Patches",
+        id: 0n
     }
 } satisfies Record<string, Dev>);
 

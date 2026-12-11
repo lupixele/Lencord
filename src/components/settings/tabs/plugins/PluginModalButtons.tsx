@@ -6,6 +6,7 @@
 
 import "./PluginModalButtons.css";
 
+import { useT } from "@api/i18n";
 import { GithubIcon, StarFilled, StarOutlined, WebsiteIcon } from "@components/Icons";
 import { classNameFactory } from "@utils/css";
 import { getTheme, Theme } from "@utils/discord";
@@ -39,10 +40,11 @@ export const GithubButton = (props: Props) => <LinkIcon {...props} Icon={GithubL
 export const WebsiteButton = (props: Props) => <LinkIcon {...props} Icon={WebsiteLinkIcon} />;
 
 export function FavoriteButton({ isFavorite, onClick }: { isFavorite: boolean; onClick: () => void; }) {
+    const { t } = useT();
     const Icon = isFavorite ? StarFilled : StarOutlined;
 
     return (
-        <Tooltip text={isFavorite ? "Unfavorite plugin" : "Favorite plugin - pins it to the top of the plugin list"}>
+        <Tooltip text={isFavorite ? t("Unfavorite plugin") : t("Favorite plugin - pins it to the top of the plugin list")}>
             {props =>
                 <Clickable {...props} onClick={onClick} className={cl("favorite-button", isFavorite && "favorite-button-active", getThemeClass())}>
                     <Icon aria-hidden className={cl("link-icon", "favorite-icon")} />

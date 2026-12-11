@@ -16,6 +16,7 @@ import { Clickable, Menu, Tooltip } from "@webpack/common";
 import { HTMLProps, JSX, MouseEventHandler, ReactNode } from "react";
 
 import { addContextMenuPatch, findGroupChildrenByChildId } from "./ContextMenu";
+import { t, useT } from "./i18n";
 import { useSettings } from "./Settings";
 
 const ButtonWrapperClasses = findCssClassesLazy("button", "buttonWrapper", "notificationDot");
@@ -135,12 +136,15 @@ export interface ChatBarButtonProps {
 }
 
 export const ChatBarButton = ErrorBoundary.wrap((props: ChatBarButtonProps) => {
+    const { t } = useT();
+    const label = t(props.tooltip);
+
     return (
-        <Tooltip text={props.tooltip}>
+        <Tooltip text={label}>
             {({ onMouseEnter, onMouseLeave }) => (
                 <div className={`expression-picker-chat-input-button ${ChannelTextAreaClasses?.buttonContainer ?? ""} vc-chatbar-button`}>
                     <Clickable
-                        aria-label={props.tooltip}
+                        aria-label={label}
                         onMouseEnter={onMouseEnter}
                         onMouseLeave={onMouseLeave}
                         className={classes(ButtonWrapperClasses.button, ChannelTextAreaClasses?.button)}
@@ -172,7 +176,7 @@ addContextMenuPatch("textarea-context", (children, args) => {
     if (idx === -1) return;
 
     group.splice(idx, 0,
-        <Menu.MenuItem id="vc-chat-buttons" key="vencord-chat-buttons" label="Vencord Buttons">
+        <Menu.MenuItem id="vc-chat-buttons" key="vencord-chat-buttons" label={t("Lencord Buttons")}>
             {buttons.map(([id]) => (
                 <Menu.MenuCheckboxItem
                     label={id}

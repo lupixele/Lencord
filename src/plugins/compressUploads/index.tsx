@@ -5,6 +5,7 @@
  */
 
 import { ChatBarButton, ChatBarButtonFactory } from "@api/ChatButtons";
+import { t, useT } from "@api/i18n";
 import { definePluginSettings } from "@api/Settings";
 import { Devs } from "@utils/constants";
 import { Logger } from "@utils/Logger";
@@ -237,7 +238,7 @@ function pickAndCompressFiles(channelId: string) {
 
         UploadHandler.promptToUpload(output, channel, DraftType.ChannelMessage);
         if (compressedCount > 0) {
-            showToast({ text: `Compressed ${compressedCount} image${compressedCount === 1 ? "" : "s"} for upload.`, variant: "success" });
+            showToast({ text: t("Compressed {count} image(s) for upload.", { count: compressedCount }), variant: "success" });
         }
     };
 
@@ -251,11 +252,12 @@ const CompressIcon: IconComponent = ({ width = 20, height = 20, className }) => 
 );
 
 const CompressChatButton: ChatBarButtonFactory = ({ channel, isMainChat }) => {
+    const { t } = useT();
     if (!settings.store.showChatButton || !isMainChat) return null;
 
     return (
         <ChatBarButton
-            tooltip="Compress & Upload Image"
+            tooltip={t("Compress & Upload Image")}
             onClick={() => pickAndCompressFiles(channel.id)}
         >
             <CompressIcon />
@@ -265,7 +267,7 @@ const CompressChatButton: ChatBarButtonFactory = ({ channel, isMainChat }) => {
 
 export default definePlugin({
     name: "CompressUploads",
-    authors: [Devs.lupixele, { name: "Venus-Patches", id: 0n }],
+    authors: [Devs.lupixele, Devs.VenusPatches],
     description: "Automatically downscales and recompresses oversized images before upload, plus adds a pre-upload compressor button.",
     tags: ["Media", "Utility"],
     settings,
@@ -315,7 +317,7 @@ export default definePlugin({
         }
 
         if (compressedCount > 0) {
-            showToast({ text: `Compressed ${compressedCount} image${compressedCount === 1 ? "" : "s"} before upload.`, variant: "success" });
+            showToast({ text: t("Compressed {count} image(s) before upload.", { count: compressedCount }), variant: "success" });
         }
 
         return uploads;

@@ -5,6 +5,7 @@
  */
 
 import { NavContextMenuPatchCallback } from "@api/ContextMenu";
+import { t } from "@api/i18n";
 import { definePluginSettings } from "@api/Settings";
 import { CopyIcon } from "@components/Icons";
 import { Devs } from "@utils/constants";
@@ -50,16 +51,16 @@ const patchUserContext: NavContextMenuPatchCallback = (children, { user }: UserC
     children.push(
         <Menu.MenuItem
             id="lencord-copy-bio"
-            label="Copy Bio"
+            label={t("Copy Bio")}
             icon={CopyIcon}
             action={async () => {
                 const profile = await resolveProfile(user.id);
                 const bio = profile?.bio?.trim();
                 if (!bio) {
-                    showToast({ text: "This user has no bio.", variant: "default" });
+                    showToast({ text: t("This user has no bio."), variant: "default" });
                     return;
                 }
-                await copyWithToast(bio, "Copied user bio!");
+                await copyWithToast(bio, t("Copied user bio!"));
             }}
         />
     );
@@ -68,9 +69,9 @@ const patchUserContext: NavContextMenuPatchCallback = (children, { user }: UserC
         children.push(
             <Menu.MenuItem
                 id="lencord-copy-pronouns"
-                label="Copy Pronouns"
+                label={t("Copy Pronouns")}
                 icon={CopyIcon}
-                action={() => copyWithToast(cachedPronouns, "Copied user pronouns!")}
+                action={() => copyWithToast(cachedPronouns, t("Copied user pronouns!"))}
             />
         );
     }
@@ -78,7 +79,7 @@ const patchUserContext: NavContextMenuPatchCallback = (children, { user }: UserC
 
 export default definePlugin({
     name: "CopyProfileBios",
-    authors: [Devs.lupixele, { name: "Venus-Patches", id: 0n }],
+    authors: [Devs.lupixele, Devs.VenusPatches],
     description: "Adds Copy Bio (and optional Copy Pronouns) actions to user context menus.",
     tags: ["Utility", "Customisation"],
     settings,

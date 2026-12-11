@@ -6,6 +6,7 @@
 
 import { NavContextMenuPatchCallback } from "@api/ContextMenu";
 import * as DataStore from "@api/DataStore";
+import { t, useT } from "@api/i18n";
 import { updateMessage } from "@api/MessageUpdater";
 import { definePluginSettings } from "@api/Settings";
 import { Button } from "@components/Button";
@@ -31,29 +32,30 @@ async function saveEdits() {
 }
 
 function LocalEditModal({ message, channel, ...modalProps }: RenderModalProps & { message: Message; channel: Channel; }) {
+    const { t } = useT();
     const key = makeKey(channel.id, message.id);
     const [text, setText] = useState(localEdits.get(key) ?? message.content ?? "");
 
     return (
         <Modal
             {...modalProps}
-            title="Edit Message Locally"
-            subtitle="Changes are visible only on this client and are not sent to Discord."
+            title={t("Edit Message Locally")}
+            subtitle={t("Changes are visible only on this client and are not sent to Discord.")}
             actions={[
                 {
-                    text: "Reset Original",
+                    text: t("Reset Original"),
                     variant: "secondary",
                     disabled: !localEdits.has(key),
                     onClick: async () => {
                         localEdits.delete(key);
                         await saveEdits();
                         updateMessage(channel.id, message.id);
-                        showToast({ text: "Cleared local edit (reload channel to restore server text)", variant: "default" });
+                        showToast({ text: t("Cleared local edit (reload channel to restore server text)"), variant: "default" });
                         modalProps.onClose();
                     }
                 },
                 {
-                    text: "Save Locally",
+                    text: t("Save Locally"),
                     variant: "primary",
                     onClick: async () => {
                         localEdits.set(key, text);
@@ -80,7 +82,7 @@ const messageContextPatch: NavContextMenuPatchCallback = (children, { message, c
     children.push(
         <Menu.MenuItem
             id="vc-local-message-edit"
-            label="Edit Locally"
+            label={t("Edit Locally")}
             icon={PencilIcon}
             leadingAccessory={{ type: "icon", icon: PencilIcon }}
             action={() => openModal(props => <LocalEditModal {...props} message={message} channel={channel} />)}
@@ -88,21 +90,26 @@ const messageContextPatch: NavContextMenuPatchCallback = (children, { message, c
     );
 };
 
+function ClearLocalEditsButton() {
+    const { t } = useT();
+    return (
+        <Button
+            variant="dangerPrimary"
+            onClick={async () => {
+                localEdits.clear();
+                await DataStore.del(DATA_KEY);
+                showToast({ text: t("Cleared all local message edits"), variant: "success" });
+            }}
+        >
+            {t("Clear All Saved Local Edits")}
+        </Button>
+    );
+}
+
 const settings = definePluginSettings({
     clearAll: {
         type: OptionType.COMPONENT,
-        component: () => (
-            <Button
-                variant="dangerPrimary"
-                onClick={async () => {
-                    localEdits.clear();
-                    await DataStore.del(DATA_KEY);
-                    showToast({ text: "Cleared all local message edits", variant: "success" });
-                }}
-            >
-                Clear All Saved Local Edits
-            </Button>
-        )
+        component: () => <ClearLocalEditsButton />
     }
 });
 

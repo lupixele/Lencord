@@ -5,6 +5,7 @@
  */
 
 import { ApplicationCommandInputType, ApplicationCommandOptionType, findOption, sendBotMessage } from "@api/Commands";
+import { t, useT } from "@api/i18n";
 import { definePluginSettings } from "@api/Settings";
 import { Button } from "@components/Button";
 import { Flex } from "@components/Flex";
@@ -25,7 +26,7 @@ async function setHypeSquadHouse(houseId: number): Promise<string> {
     try {
         if (houseId === 0) {
             await RestAPI.del({ url: "/hypesquad/online" });
-            const msg = "Left HypeSquad house.";
+            const msg = t("Left HypeSquad house.");
             showToast({ text: msg, variant: "success" });
             return msg;
         }
@@ -34,32 +35,37 @@ async function setHypeSquadHouse(houseId: number): Promise<string> {
             body: { house_id: houseId }
         });
         const label = HOUSES.find(h => h.id === houseId)?.label ?? String(houseId);
-        const msg = `Joined HypeSquad ${label}.`;
+        const msg = t("Joined HypeSquad {house}.", { house: t(label) });
         showToast({ text: msg, variant: "success" });
         return msg;
     } catch (err) {
         logger.error("Failed to update HypeSquad house", err);
-        const msg = "Failed to change HypeSquad house (Discord rate-limits house changes).";
+        const msg = t("Failed to change HypeSquad house (Discord rate-limits house changes).");
         showToast({ text: msg, variant: "critical" });
         return msg;
     }
 }
 
+function HypeSquadButtons() {
+    const { t } = useT();
+    return (
+        <Flex gap="8px" flexWrap="wrap">
+            {HOUSES.map(h => (
+                <Button key={h.id} variant="secondary" onClick={() => void setHypeSquadHouse(h.id)}>
+                    {t("Join {house}", { house: t(h.label) })}
+                </Button>
+            ))}
+            <Button variant="dangerPrimary" onClick={() => void setHypeSquadHouse(0)}>
+                {t("Leave HypeSquad")}
+            </Button>
+        </Flex>
+    );
+}
+
 const settings = definePluginSettings({
     houseButtons: {
         type: OptionType.COMPONENT,
-        component: () => (
-            <Flex gap="8px" flexWrap="wrap">
-                {HOUSES.map(h => (
-                    <Button key={h.id} variant="secondary" onClick={() => void setHypeSquadHouse(h.id)}>
-                        Join {h.label}
-                    </Button>
-                ))}
-                <Button variant="dangerPrimary" onClick={() => void setHypeSquadHouse(0)}>
-                    Leave HypeSquad
-                </Button>
-            </Flex>
-        )
+        component: () => <HypeSquadButtons />
     }
 });
 

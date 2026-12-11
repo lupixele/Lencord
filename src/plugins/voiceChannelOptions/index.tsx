@@ -6,6 +6,7 @@
 
 import { ApplicationCommandOptionType, findOption } from "@api/Commands";
 import { NavContextMenuPatchCallback } from "@api/ContextMenu";
+import { t, useT } from "@api/i18n";
 import { definePluginSettings } from "@api/Settings";
 import { Button } from "@components/Button";
 import { Divider } from "@components/Divider";
@@ -117,7 +118,7 @@ async function leaveWithGoodbyeSound(explicitQuery?: string) {
 
     const channelId = RTCConnectionStore.getChannelId();
     if (!channelId) {
-        showToast({ text: "You are not connected to a voice channel.", variant: "default" });
+        showToast({ text: t("You are not connected to a voice channel."), variant: "default" });
         return;
     }
 
@@ -137,7 +138,7 @@ async function leaveWithGoodbyeSound(explicitQuery?: string) {
             await new Promise(resolve => setTimeout(resolve, Math.max(0, settings.store.goodbyeDelayMs)));
         } catch (err) {
             logger.error("Failed playing goodbye soundboard sound", err);
-            showToast({ text: "Could not play goodbye sound; leaving anyway.", variant: "critical" });
+            showToast({ text: t("Could not play goodbye sound; leaving anyway."), variant: "critical" });
         } finally {
             isLeavingWithSound = false;
         }
@@ -162,7 +163,7 @@ async function leaveWithGoodbyeSound(explicitQuery?: string) {
         await new Promise(resolve => setTimeout(resolve, Math.max(0, settings.store.goodbyeDelayMs)));
     } catch (err) {
         logger.error("Failed sending goodbye sound", err);
-        showToast({ text: "Failed to send goodbye sound; disconnecting anyway.", variant: "critical" });
+        showToast({ text: t("Failed to send goodbye sound; disconnecting anyway."), variant: "critical" });
     } finally {
         isLeavingWithSound = false;
         VoiceChannelActions.selectVoiceChannel(null);
@@ -170,6 +171,7 @@ async function leaveWithGoodbyeSound(explicitQuery?: string) {
 }
 
 function VoiceOptionsControls() {
+    const { t } = useT();
     const sounds = useStateFromStores([SoundboardStore], () => getAllSoundboardSounds());
     const disabledSounds = useStateFromStores([NotificationSettingsStore], () => NotificationSettingsStore.getDisabledSounds() ?? []);
     const outputDevices = useStateFromStores([MediaEngineStore], () => Object.values(MediaEngineStore.getOutputDevices?.() ?? {}));
@@ -181,9 +183,9 @@ function VoiceOptionsControls() {
     return (
         <div>
             <Divider style={{ margin: "12px 0" }} />
-            <Heading tag="h5">Quick Voice &amp; Chime Controls</Heading>
+            <Heading tag="h5">{t("Quick Voice & Chime Controls")}</Heading>
             <Paragraph style={{ marginBottom: 10 }}>
-                Configure your goodbye Soundboard sound, preferred output device, and Discord voice join/leave chimes.
+                {t("Configure your goodbye Soundboard sound, preferred output device, and Discord voice join/leave chimes.")}
             </Paragraph>
 
             <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 12 }}>
@@ -192,14 +194,14 @@ function VoiceOptionsControls() {
                     variant={joinDisabled ? "secondary" : "primary"}
                     onClick={() => toggleDiscordNotificationSound("user_join")}
                 >
-                    Join Chime: {joinDisabled ? "Muted" : "Enabled"}
+                    {joinDisabled ? t("Join Chime: Muted") : t("Join Chime: Enabled")}
                 </Button>
                 <Button
                     size="small"
                     variant={leaveDisabled ? "secondary" : "primary"}
                     onClick={() => toggleDiscordNotificationSound("user_leave")}
                 >
-                    Leave Chime: {leaveDisabled ? "Muted" : "Enabled"}
+                    {leaveDisabled ? t("Leave Chime: Muted") : t("Leave Chime: Enabled")}
                 </Button>
                 {currentChannelId && (
                     <Button
@@ -207,17 +209,17 @@ function VoiceOptionsControls() {
                         variant="dangerPrimary"
                         onClick={() => void leaveWithGoodbyeSound()}
                     >
-                        Leave VC Now (With Goodbye Sound)
+                        {t("Leave VC Now (With Goodbye Sound)")}
                     </Button>
                 )}
             </div>
 
             {outputDevices.length > 0 && (
                 <div style={{ marginBottom: 12 }}>
-                    <Heading tag="h5" style={{ marginBottom: 6 }}>Preferred Output Device on Join</Heading>
+                    <Heading tag="h5" style={{ marginBottom: 6 }}>{t("Preferred Output Device on Join")}</Heading>
                     <Select
                         options={[
-                            { label: "Keep current Discord output device", value: "" },
+                            { label: t("Keep current Discord output device"), value: "" },
                             ...outputDevices.map(dev => ({ label: dev.name, value: dev.id })),
                         ]}
                         isSelected={val => val === settings.store.preferredOutputDeviceId}
@@ -229,10 +231,10 @@ function VoiceOptionsControls() {
 
             {sounds.length > 0 && (
                 <div>
-                    <Heading tag="h5" style={{ marginBottom: 6 }}>Goodbye Soundboard Sound</Heading>
+                    <Heading tag="h5" style={{ marginBottom: 6 }}>{t("Goodbye Soundboard Sound")}</Heading>
                     <Select
                         options={[
-                            { label: "None (disconnect normally)", value: "" },
+                            { label: t("None (disconnect normally)"), value: "" },
                             ...sounds.map(sound => ({
                                 label: `${sound.emojiName ? `${sound.emojiName} ` : ""}${sound.name}`,
                                 value: sound.soundId,
@@ -258,7 +260,7 @@ const patchChannelContext: NavContextMenuPatchCallback = (children, { channel }:
     children.push(
         <Menu.MenuItem
             id="lencord-goodbye-disconnect"
-            label="Leave with Goodbye Sound"
+            label={t("Leave with Goodbye Sound")}
             color="danger"
             action={() => void leaveWithGoodbyeSound()}
         />
@@ -267,7 +269,7 @@ const patchChannelContext: NavContextMenuPatchCallback = (children, { channel }:
 
 export default definePlugin({
     name: "VoiceChannelOptions",
-    authors: [Devs.lupixele, { name: "Venus-Patches", id: 0n }],
+    authors: [Devs.lupixele, Devs.VenusPatches],
     description: "Automatically sets call volume, output device, and mic/deafen state on VC join, toggles chimes, and plays a goodbye sound on leave.",
     tags: ["Voice", "Customisation", "Commands"],
     settings,

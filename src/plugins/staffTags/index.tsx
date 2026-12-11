@@ -6,6 +6,7 @@
 
 import "./styles.css";
 
+import { useT } from "@api/i18n";
 import { MessageDecorationProps } from "@api/MessageDecorations";
 import { definePluginSettings } from "@api/Settings";
 import { Devs } from "@utils/constants";
@@ -102,11 +103,13 @@ function isKindEnabled(kind: StaffKind): boolean {
 }
 
 function StaffTagBadge({ guildId, userId }: { guildId?: string; userId?: string; }) {
+    const { t } = useT();
     if (!guildId || !userId) return null;
     const kind = getStaffKind(guildId, userId);
     if (!kind || !isKindEnabled(kind)) return null;
 
-    const text = kind === "owner" && settings.store.showCrown ? `👑 ${LABELS[kind]}` : LABELS[kind];
+    const label = t(LABELS[kind]);
+    const text = kind === "owner" && settings.store.showCrown ? `👑 ${label}` : label;
     return <span className={`vc-staff-tag vc-staff-tag-${kind}`}>{text}</span>;
 }
 

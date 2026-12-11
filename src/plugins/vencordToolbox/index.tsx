@@ -18,6 +18,7 @@
 
 import "./styles.css";
 
+import { useT } from "@api/i18n";
 import { definePluginSettings } from "@api/Settings";
 import ErrorBoundary from "@components/ErrorBoundary";
 import { Devs } from "@utils/constants";
@@ -50,6 +51,7 @@ function Icon({ isShown }: { isShown: boolean; }) {
 }
 
 function VencordPopoutButton() {
+    const { t } = useT();
     const buttonRef = useRef(null);
     const [show, setShow] = useState(false);
 
@@ -68,7 +70,7 @@ function VencordPopoutButton() {
                     ref={buttonRef}
                     className="vc-toolbox-btn"
                     onClick={() => setShow(v => !v)}
-                    tooltip={isShown ? null : "Lencord Toolbox"}
+                    tooltip={isShown ? null : t("Lencord Toolbox")}
                     icon={() => <Icon isShown={isShown} />}
                     selected={isShown}
                 />

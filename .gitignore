@@ -25,3 +25,6 @@ ExtensionCache/
 /settings
 
 .env
+
+# i18n translation work data
+.i18n-work/

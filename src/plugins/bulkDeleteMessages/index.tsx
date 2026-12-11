@@ -7,6 +7,7 @@
 import "./styles.css";
 
 import { NavContextMenuPatchCallback } from "@api/ContextMenu";
+import { t, useT } from "@api/i18n";
 import { MessageDecorationProps } from "@api/MessageDecorations";
 import { updateMessage } from "@api/MessageUpdater";
 import { currentNotice, NoticeColors, showNotice } from "@api/Notices";
@@ -82,7 +83,7 @@ function toggleMessageSelection(msg: Message, channel?: Channel) {
         selectedMessages.set(msg.id, {
             id: msg.id,
             channelId: msg.channel_id,
-            preview: msg.content?.trim() || (msg.attachments?.length ? `[${msg.attachments.length} attachment(s)]` : "[Embed / Media]")
+            preview: msg.content?.trim() || (msg.attachments?.length ? t("[{count} attachment(s)]", { count: msg.attachments.length }) : t("[Embed / Media]"))
         });
     }
     updateMessage(msg.channel_id, msg.id);
@@ -111,17 +112,17 @@ function selectDeletableRange(anchorMsg: Message, channel: Channel, direction: "
             selectedMessages.set(m.id, {
                 id: m.id,
                 channelId: m.channel_id,
-                preview: m.content?.trim() || "[Attachment / Embed]"
+                preview: m.content?.trim() || t("[Attachment / Embed]")
             });
             updateMessage(m.channel_id, m.id);
             added++;
         }
     }
     if (added > 0) {
-        showToast({ text: `Selected ${added} deletable message${added === 1 ? "" : "s"}`, variant: "success" });
+        showToast({ text: t("Selected {count} deletable messages", { count: added }), variant: "success" });
         notifyListeners();
     } else {
-        showToast({ text: "No additional deletable messages found in that direction", variant: "default" });
+        showToast({ text: t("No additional deletable messages found in that direction"), variant: "default" });
     }
 }
 
@@ -136,8 +137,8 @@ function refreshNotice() {
         return;
     }
     showNotice({
-        message: `${noticePrefix}Messages selected across chats.`,
-        buttonText: `Review & Delete (${selectedMessages.size})`,
+        message: `${noticePrefix}${t("Messages selected across chats.")}`,
+        buttonText: t("Review & Delete ({count})", { count: selectedMessages.size }),
         color: NoticeColors.DANGER,
         callback({ dismiss }) {
             activeNoticeDismiss = dismiss;
@@ -147,6 +148,7 @@ function refreshNotice() {
 }
 
 function BulkDeleteModal({ onClose }: { onClose: () => void; }) {
+    const { t } = useT();
     const [, setTick] = useState(0);
     const [running, setRunning] = useState(false);
     const [progress, setProgress] = useState(0);
@@ -189,7 +191,9 @@ function BulkDeleteModal({ onClose }: { onClose: () => void; }) {
 
         setRunning(false);
         showToast({
-            text: `Deleted ${deleted} message${deleted === 1 ? "" : "s"}${failed ? ` (${failed} failed)` : ""}`,
+            text: failed
+                ? t("Deleted {deleted} messages ({failed} failed)", { deleted, failed })
+                : t("Deleted {deleted} messages", { deleted }),
             variant: failed ? "critical" : "success"
         });
         if (selectedMessages.size === 0) onClose();
@@ -202,11 +206,11 @@ function BulkDeleteModal({ onClose }: { onClose: () => void; }) {
                 if (running) deleteRunId++;
                 onClose();
             }}
-            title={`Bulk Delete (${items.length} selected)`}
-            subtitle={running ? `Deleting ${progress} / ${total}...` : "Review selected messages across channels before deleting. This cannot be undone."}
+            title={t("Bulk Delete ({count} selected)", { count: items.length })}
+            subtitle={running ? t("Deleting {progress} / {total}...", { progress, total }) : t("Review selected messages across channels before deleting. This cannot be undone.")}
             actions={[
                 {
-                    text: "Clear Selection",
+                    text: t("Clear Selection"),
                     variant: "secondary",
                     disabled: running || items.length === 0,
                     onClick: () => {
@@ -215,7 +219,7 @@ function BulkDeleteModal({ onClose }: { onClose: () => void; }) {
                     }
                 },
                 {
-                    text: running ? `Stop (${progress}/${total})` : `Delete ${items.length}`,
+                    text: running ? t("Stop ({progress}/{total})", { progress, total }) : t("Delete ({count})", { count: items.length }),
                     variant: "critical-primary",
                     disabled: items.length === 0 && !running,
                     onClick: () => {
@@ -243,11 +247,11 @@ function BulkDeleteModal({ onClose }: { onClose: () => void; }) {
                                 notifyListeners();
                             }}
                         >
-                            Remove
+                            {t("Remove")}
                         </Button>
                     </div>
                 ))}
-                {items.length === 0 && <Paragraph>No messages currently selected.</Paragraph>}
+                {items.length === 0 && <Paragraph>{t("No messages currently selected.")}</Paragraph>}
             </div>
         </Modal>
     );
@@ -258,10 +262,11 @@ function openBulkDeleteModal() {
 }
 
 function SelectedDecoration({ message, channel }: MessageDecorationProps) {
+    const { t } = useT();
     const [, setTick] = useState(0);
 
     useEffect(() => {
-        const listener = () => setTick(t => t + 1);
+        const listener = () => setTick(tick => tick + 1);
         uiListeners.add(listener);
         return () => void uiListeners.delete(listener);
     }, []);
@@ -271,13 +276,13 @@ function SelectedDecoration({ message, channel }: MessageDecorationProps) {
     return (
         <span
             className="vc-bulk-delete-badge"
-            title="Click to remove from bulk delete selection"
+            title={t("Click to remove from bulk delete selection")}
             onClick={e => {
                 e.stopPropagation();
                 toggleMessageSelection(message, channel);
             }}
         >
-            SELECTED
+            {t("SELECTED")}
         </span>
     );
 }
@@ -289,14 +294,14 @@ const messageMenuPatch: NavContextMenuPatchCallback = (children, { message, chan
     children.push(
         <Menu.MenuItem
             id="vc-bulk-delete-toggle"
-            label={isSelected ? "Deselect from Bulk Delete" : "Select for Bulk Delete"}
+            label={isSelected ? t("Deselect from Bulk Delete") : t("Select for Bulk Delete")}
             icon={DeleteIcon}
             leadingAccessory={{ type: "icon", icon: DeleteIcon }}
             action={() => toggleMessageSelection(message, channel)}
         />,
         <Menu.MenuItem
             id="vc-bulk-delete-below"
-            label="Bulk Select Deletable Below"
+            label={t("Bulk Select Deletable Below")}
             action={() => selectDeletableRange(message, channel, "below")}
         />
     );
@@ -305,7 +310,7 @@ const messageMenuPatch: NavContextMenuPatchCallback = (children, { message, chan
         children.push(
             <Menu.MenuItem
                 id="vc-bulk-delete-run"
-                label={`Bulk Delete Selected (${selectedMessages.size})`}
+                label={t("Bulk Delete Selected ({count})", { count: selectedMessages.size })}
                 color="danger"
                 action={openBulkDeleteModal}
             />

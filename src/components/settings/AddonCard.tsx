@@ -18,6 +18,7 @@
 
 import "./AddonCard.css";
 
+import { useT } from "@api/i18n";
 import { Paragraph } from "@components/Paragraph";
 import { AddonBadge } from "@components/settings/PluginBadge";
 import { Switch } from "@components/Switch";
@@ -44,6 +45,7 @@ interface Props {
 }
 
 export function AddonCard({ disabled, isNew, name, infoButton, footer, author, enabled, setEnabled, description, onMouseEnter, onMouseLeave }: Props) {
+    const { t } = useT();
     const titleRef = useRef<HTMLDivElement>(null);
     const titleContainerRef = useRef<HTMLDivElement>(null);
 
@@ -71,7 +73,7 @@ export function AddonCard({ disabled, isNew, name, infoButton, footer, author, e
                                 {name}
                             </div>
                         </div>
-                        {isNew && <AddonBadge text="NEW" color="#ED4245" />}
+                        {isNew && <AddonBadge text={t("NEW")} color="#ED4245" />}
                     </Text>
 
                     {!!author && (

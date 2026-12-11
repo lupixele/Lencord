@@ -67,6 +67,7 @@ export interface Settings {
     windowsMaterial: "none" | "mica" | "tabbed" | "acrylic";
     disableMinSize: boolean;
     nativeTitleBar: boolean;
+    language: string;
     plugins: {
         [plugin: string]: {
             enabled: boolean;
@@ -112,6 +113,7 @@ const DefaultSettings: Settings = {
     windowsMaterial: "none",
     disableMinSize: false,
     nativeTitleBar: false,
+    language: "auto",
     plugins: {},
 
     uiElements: {

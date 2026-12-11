@@ -18,6 +18,7 @@
 
 import "./styles.css";
 
+import { useT } from "@api/i18n";
 import { Settings, useSettings } from "@api/Settings";
 import { Button } from "@components/Button";
 import { Card } from "@components/Card";
@@ -40,6 +41,7 @@ const enum ThemeTab {
 }
 
 function ThemesTab() {
+    const { t } = useT();
     const [currentTab, setCurrentTab] = useState(ThemeTab.LOCAL);
     const { useThemes } = useSettings(["useThemes"]);
 
@@ -56,13 +58,13 @@ function ThemesTab() {
                     className="vc-settings-tab-bar-item"
                     id={ThemeTab.LOCAL}
                 >
-                    Local Themes
+                    {t("Local Themes")}
                 </TabBar.Item>
                 <TabBar.Item
                     className="vc-settings-tab-bar-item"
                     id={ThemeTab.ONLINE}
                 >
-                    Online Themes
+                    {t("Online Themes")}
                 </TabBar.Item>
             </TabBar>
 
@@ -71,21 +73,20 @@ function ThemesTab() {
 
                 {!useThemes && (
                     <Card variant="warning">
-                        <Heading className={Margins.bottom8}>Themes are disabled</Heading>
+                        <Heading className={Margins.bottom8}>{t("Themes are disabled")}</Heading>
                         <Paragraph className={Margins.bottom8}>
-                            Local and Online themes are currently toggled off. Your enabled theme selections are preserved.
+                            {t("Local and Online themes are currently toggled off. Your enabled theme selections are preserved.")}
                         </Paragraph>
                         <Button size="small" onClick={() => { Settings.useThemes = true; }}>
-                            Re-enable Themes
+                            {t("Re-enable Themes")}
                         </Button>
                     </Card>
                 )}
 
                 <Card variant="warning">
-                    <Heading className={Margins.bottom8}>Theme Performance</Heading>
+                    <Heading className={Margins.bottom8}>{t("Theme Performance")}</Heading>
                     <Paragraph>
-                        Themes and custom CSS have the potential to cause major lag! If you experience performance issues, try
-                        disabling your themes and CSS to see if they're the cause. The most common cause of lag is the <code>:has()</code> operator.
+                        {t("Themes and custom CSS have the potential to cause major lag! If you experience performance issues, try disabling your themes and CSS to see if they're the cause. The most common cause of lag is the :has() operator.")}
                     </Paragraph>
                 </Card>
 
@@ -97,13 +98,15 @@ function ThemesTab() {
 }
 
 function UserscriptThemesTab() {
+    const { t } = useT();
+
     return (
         <SettingsTab>
             <Card variant="danger">
-                <Heading className={Margins.bottom8}>Themes are not supported on the Userscript!</Heading>
+                <Heading className={Margins.bottom8}>{t("Themes are not supported on the Userscript!")}</Heading>
 
                 <Paragraph>
-                    You can instead install themes with the <Link href={getStylusWebStoreUrl()}>Stylus extension</Link>!
+                    {t("You can instead install themes with the Stylus extension!")} (<Link href={getStylusWebStoreUrl()}>Stylus</Link>)
                 </Paragraph>
             </Card>
         </SettingsTab>

@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
+import { useT } from "@api/i18n";
 import { useSettings } from "@api/Settings";
 import ErrorBoundary from "@components/ErrorBoundary";
 import { Heading } from "@components/Heading";
@@ -13,67 +14,68 @@ import { identity } from "@utils/misc";
 import { Select } from "@webpack/common";
 
 export function MacOSVibrancySettings() {
+    const { t } = useT();
     const settings = useSettings(["macosVibrancyStyle"]);
 
     if (!IS_MAC || IS_WEB) return null;
 
     return (
         <ErrorBoundary noop>
-            <Heading className={Margins.bottom8}>MacOS Window vibrancy style (requires restart)</Heading>
+            <Heading className={Margins.bottom8}>{t("MacOS Window vibrancy style (requires restart)")}</Heading>
             <Select
                 className={Margins.bottom20}
-                placeholder="Window vibrancy style"
+                placeholder={t("Window vibrancy style")}
                 options={[
                     // Sorted from most opaque to most transparent
                     {
-                        label: "No vibrancy", value: undefined
+                        label: t("No vibrancy"), value: undefined
                     },
                     {
-                        label: "Under Page (window tinting)",
+                        label: t("Under Page (window tinting)"),
                         value: "under-page"
                     },
                     {
-                        label: "Content",
+                        label: t("Content"),
                         value: "content"
                     },
                     {
-                        label: "Window",
+                        label: t("Window"),
                         value: "window"
                     },
                     {
-                        label: "Selection",
+                        label: t("Selection"),
                         value: "selection"
                     },
                     {
-                        label: "Titlebar",
+                        label: t("Titlebar"),
                         value: "titlebar"
                     },
                     {
-                        label: "Header",
+                        label: t("Header"),
                         value: "header"
                     },
                     {
-                        label: "Sidebar",
+                        label: t("Sidebar"),
                         value: "sidebar"
                     },
                     {
-                        label: "Tooltip",
+                        label: t("Tooltip"),
                         value: "tooltip"
                     },
                     {
-                        label: "Menu",
+                        label: t("Menu"),
                         value: "menu"
                     },
                     {
-                        label: "Popover",
+                        label: t("Popover"),
                         value: "popover"
                     },
                     {
-                        label: "Fullscreen UI (transparent but slightly muted)",
+                        label: t("Fullscreen UI (transparent but slightly muted)"),
                         value: "fullscreen-ui"
                     },
                     {
-                        label: "HUD (Most transparent)",
+                        label: t("HUD (Most transparent)"),
                         value: "hud"
                     },
                 ]}

@@ -16,6 +16,7 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
+import { t, useT } from "@api/i18n";
 import { useSettings } from "@api/Settings";
 import { authorizeCloud, deauthorizeCloud } from "@api/SettingsSync/cloudSetup";
 import { deleteCloudSettings, eraseAllCloudData, getCloudSettings, getCloudSyncDirection, putCloudSettings, setCloudSyncDirection } from "@api/SettingsSync/cloudSync";
@@ -41,7 +42,7 @@ function validateUrl(url: string) {
         new URL(url);
         return true;
     } catch {
-        return "Invalid URL";
+        return t("Invalid URL");
     }
 }
 
@@ -61,22 +62,21 @@ function ButtonWithIcon({ children, Icon, className, ...buttonProps }: ButtonPro
 }
 
 function CloudSetupSection() {
+    const { t } = useT();
     const { cloud } = useSettings(["cloud.authenticated", "cloud.url"]);
 
     return (
         <section>
-            <SectionHeading text="Cloud Integrations" />
+            <SectionHeading text={t("Cloud Integrations")} />
 
             <Paragraph size="md" className={Margins.bottom20}>
-                Lencord includes Vencord's cloud integration for syncing settings across devices.
-                It <Link href="https://vencord.dev/cloud/privacy">respects your privacy</Link>, and
-                the <Link href="https://github.com/Vencord/Backend">source code</Link> is AGPL 3.0 licensed so you
-                can host it yourself.
+                {t("Lencord includes Vencord's cloud integration for syncing settings across devices. It respects your privacy, and the source code is AGPL 3.0 licensed so you can host it yourself.")}{" "}
+                (<Link href="https://vencord.dev/cloud/privacy">Privacy</Link> · <Link href="https://github.com/Vencord/Backend">Backend</Link>)
             </Paragraph>
             <FormSwitch
                 key="backend"
-                title="Enable Cloud Integrations"
-                description="This will request authorization if you have not yet set up cloud integrations."
+                title={t("Enable Cloud Integrations")}
+                description={t("This will request authorization if you have not yet set up cloud integrations.")}
                 value={cloud.authenticated}
                 onChange={v => {
                     if (v)
@@ -85,9 +85,9 @@ function CloudSetupSection() {
                         cloud.authenticated = v;
                 }}
             />
-            <Heading className={classes(Margins.top16, Margins.bottom8)}>Backend URL</Heading>
+            <Heading className={classes(Margins.top16, Margins.bottom8)}>{t("Backend URL")}</Heading>
             <Paragraph className={Margins.bottom8}>
-                Which backend to use when using cloud integrations.
+                {t("Which backend to use when using cloud integrations.")}
             </Paragraph>
             <CheckedTextInput
                 key="backendUrl"
@@ -111,7 +111,7 @@ function CloudSetupSection() {
                     }}
                     Icon={RestartIcon}
                 >
-                    Reauthorise
+                    {t("Reauthorise")}
                 </ButtonWithIcon>
             </Grid>
         </section>
@@ -119,18 +119,19 @@ function CloudSetupSection() {
 }
 
 function SettingsSyncSection() {
+    const { t } = useT();
     const { cloud } = useSettings(["cloud.authenticated", "cloud.settingsSync"]);
     const [syncDirection, setSyncDirection] = useState(getCloudSyncDirection);
     const sectionEnabled = cloud.authenticated && cloud.settingsSync;
 
     return (
         <section>
-            <SectionHeading text="Settings Sync" />
+            <SectionHeading text={t("Settings Sync")} />
             <Flex flexDirection="column" gap="1em">
                 <FormSwitch
                     key="cloud-sync"
-                    title="Enable Settings Sync"
-                    description="Save your Lencord settings to the cloud so you can easily keep them the same on all your devices"
+                    title={t("Enable Settings Sync")}
+                    description={t("Save your Lencord settings to the cloud so you can easily keep them the same on all your devices")}
                     value={cloud.settingsSync}
                     onChange={v => { cloud.settingsSync = v; }}
                     disabled={!cloud.authenticated}
@@ -139,29 +140,28 @@ function SettingsSyncSection() {
 
                 <div>
                     <Heading className={Margins.bottom8}>
-                        Sync Rules for This Device
+                        {t("Sync Rules for This Device")}
                     </Heading>
                     <Paragraph className={Margins.bottom8}>
-                        This setting controls how settings move between <strong>this device</strong> and the cloud.
-                        You can let changes flow both ways, or choose one place to be the main source of truth.
+                        {t("This setting controls how settings move between this device and the cloud. You can let changes flow both ways, or choose one place to be the main source of truth.")}
                     </Paragraph>
                     <Select
                         options={[
                             {
-                                label: "Two-way sync (changes go both directions)",
+                                label: t("Two-way sync (changes go both directions)"),
                                 value: "both",
                                 default: true,
                             },
                             {
-                                label: "This device is the source (upload only)",
+                                label: t("This device is the source (upload only)"),
                                 value: "push",
                             },
                             {
-                                label: "The cloud is the source (download only)",
+                                label: t("The cloud is the source (download only)"),
                                 value: "pull",
                             },
                             {
-                                label: "Do not sync automatically (manual sync via buttons below only)",
+                                label: t("Do not sync automatically (manual sync via buttons below only)"),
                                 value: "manual",
                             }
                         ]}
@@ -182,9 +182,9 @@ function SettingsSyncSection() {
                         onClick={() => putCloudSettings(true)}
                         Icon={CloudUploadIcon}
                     >
-                        Upload Settings
+                        {t("Upload Settings")}
                     </ButtonWithIcon>
-                    <Tooltip text="This will replace your current settings with the ones saved in the cloud. Be careful!">
+                    <Tooltip text={t("This will replace your current settings with the ones saved in the cloud. Be careful!")}>
                         {({ onMouseLeave, onMouseEnter }) => (
                             <ButtonWithIcon
                                 variant="dangerPrimary"
@@ -194,7 +194,7 @@ function SettingsSyncSection() {
                                 onClick={() => getCloudSettings(true, true)}
                                 Icon={CloudDownloadIcon}
                             >
-                                Download Settings
+                                {t("Download Settings")}
                             </ButtonWithIcon>
                         )}
                     </Tooltip>
@@ -205,11 +205,12 @@ function SettingsSyncSection() {
 }
 
 function ResetSection() {
+    const { t } = useT();
     const { authenticated, settingsSync } = useSettings(["cloud.authenticated", "cloud.settingsSync"]).cloud;
 
     return (
         <section>
-            <SectionHeading text="Reset Cloud Data" />
+            <SectionHeading text={t("Reset Cloud Data")} />
 
             <Grid columns={2} gap="1em">
                 <ButtonWithIcon
@@ -218,23 +219,23 @@ function ResetSection() {
                     onClick={() => deleteCloudSettings()}
                     Icon={DeleteIcon}
                 >
-                    Delete Settings from Cloud
+                    {t("Delete Settings from Cloud")}
                 </ButtonWithIcon>
                 <ButtonWithIcon
                     variant="dangerPrimary"
                     disabled={!authenticated}
                     onClick={() =>
                         confirmAction({
-                            title: "Are you sure?",
-                            subtitle: "Once your data is erased, we cannot recover it. There's no going back!",
-                            confirmText: "Erase it!",
-                            cancelText: "Nevermind",
+                            title: t("Are you sure?"),
+                            subtitle: t("Once your data is erased, we cannot recover it. There's no going back!"),
+                            confirmText: t("Erase it!"),
+                            cancelText: t("Nevermind"),
                             onConfirm: eraseAllCloudData,
                         })
                     }
                     Icon={DeleteIcon}
                 >
-                    Delete your Cloud Account
+                    {t("Delete your Cloud Account")}
                 </ButtonWithIcon>
             </Grid>
         </section>

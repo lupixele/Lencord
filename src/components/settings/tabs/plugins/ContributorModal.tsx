@@ -6,14 +6,14 @@
 
 import "./ContributorModal.css";
 
+import { useT } from "@api/i18n";
 import { useSettings } from "@api/Settings";
-import { Link } from "@components/Link";
 import { Paragraph } from "@components/Paragraph";
 import { Span } from "@components/Span";
 import { DevsById } from "@utils/constants";
 import { classNameFactory } from "@utils/css";
 import { fetchUserProfile } from "@utils/discord";
-import { classes, pluralise } from "@utils/misc";
+import { classes } from "@utils/misc";
 import { RenderModalProps, User } from "@vencord/discord-types";
 import { Modal, openModal, showToast, useEffect, useMemo, UserProfileStore, useStateFromStores } from "@webpack/common";
 
@@ -29,6 +29,7 @@ export function openContributorModal(user: User) {
 }
 
 function ContributorModal({ user, modalProps }: { user: User; modalProps: RenderModalProps; }) {
+    const { t } = useT();
     useSettings();
 
     const profile = useStateFromStores([UserProfileStore], () => UserProfileStore.getUserProfile(user.id), [user.id]);
@@ -51,8 +52,6 @@ function ContributorModal({ user, modalProps }: { user: User; modalProps: Render
             .filter(p => !p.name.endsWith("API"))
             .sort((a, b) => Number(a.required ?? false) - Number(b.required ?? false));
     }, [user.id, user.username]);
-
-    const ContributedHyperLink = <Link href="https://vencord.dev/source">contributed</Link>;
 
     return (
         <Modal
@@ -86,12 +85,14 @@ function ContributorModal({ user, modalProps }: { user: User; modalProps: Render
                 plugins.length
                     ? (
                         <Paragraph>
-                            This person has {ContributedHyperLink} to {pluralise(plugins.length, "plugin")}!
+                            {plugins.length === 1
+                                ? t("This person has contributed to 1 plugin!")
+                                : t("This person has contributed to {count} plugins!", { count: plugins.length })}
                         </Paragraph>
                     )
                     : (
                         <Paragraph>
-                            This person has not made any plugins. They likely {ContributedHyperLink} to Vencord in other ways!
+                            {t("This person has not made any plugins. They likely contributed to Lencord in other ways!")}
                         </Paragraph>
                     )
             }

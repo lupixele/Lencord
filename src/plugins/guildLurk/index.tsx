@@ -6,6 +6,7 @@
 
 import { ApplicationCommandInputType, ApplicationCommandOptionType, findOption, sendBotMessage } from "@api/Commands";
 import * as DataStore from "@api/DataStore";
+import { t, useT } from "@api/i18n";
 import { definePluginSettings } from "@api/Settings";
 import { Button } from "@components/Button";
 import { Paragraph } from "@components/Paragraph";
@@ -53,7 +54,7 @@ async function waitForLurkReady(guildId: string): Promise<boolean> {
 async function lurkIntoServer(rawTarget: string): Promise<boolean> {
     const parsed = parseServerTarget(rawTarget);
     if (!parsed) {
-        showToast({ text: "Enter a valid server ID, invite link, or channel URL", variant: "critical" });
+        showToast({ text: t("Enter a valid server ID, invite link, or channel URL"), variant: "critical" });
         return false;
     }
 
@@ -68,7 +69,7 @@ async function lurkIntoServer(rawTarget: string): Promise<boolean> {
     }
 
     if (!guildId) {
-        showToast({ text: "Could not resolve invite to a server ID", variant: "critical" });
+        showToast({ text: t("Could not resolve invite to a server ID"), variant: "critical" });
         return false;
     }
 
@@ -88,12 +89,13 @@ async function lurkIntoServer(rawTarget: string): Promise<boolean> {
         return true;
     } catch (err) {
         logger.warn("Lurk failed (server probably does not allow discovery previews)", err);
-        showToast({ text: "Server does not allow previewing without joining", variant: "critical" });
+        showToast({ text: t("Server does not allow previewing without joining"), variant: "critical" });
         return false;
     }
 }
 
 function GuildLurkModal({ onClose }: { onClose: () => void; }) {
+    const { t } = useT();
     const [input, setInput] = useState("");
     const [busy, setBusy] = useState(false);
     const [recentIds, setRecentIds] = useState<string[]>([]);
@@ -116,16 +118,16 @@ function GuildLurkModal({ onClose }: { onClose: () => void; }) {
         <Modal
             transitionState={1}
             onClose={onClose}
-            title="Preview Server Without Joining"
-            subtitle="Uses Discord's lurker preview mode (works on Discoverable servers with previews enabled)."
+            title={t("Preview Server Without Joining")}
+            subtitle={t("Uses Discord's lurker preview mode (works on Discoverable servers with previews enabled).")}
             actions={[
                 {
-                    text: "Close",
+                    text: t("Close"),
                     variant: "secondary",
                     onClick: onClose
                 },
                 {
-                    text: busy ? "Opening..." : "Preview Server",
+                    text: busy ? t("Opening...") : t("Preview Server"),
                     variant: "primary",
                     disabled: !input.trim() || busy,
                     onClick: () => void handleOpen(input)
@@ -136,17 +138,17 @@ function GuildLurkModal({ onClose }: { onClose: () => void; }) {
                 <TextInput
                     value={input}
                     onChange={setInput}
-                    placeholder="Server ID, discord.gg/code, or channel link"
+                    placeholder={t("Server ID, discord.gg/code, or channel link")}
                     autoFocus
                 />
                 {recentIds.length > 0 && (
                     <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
-                        <Paragraph size="xs" color="text-muted">Recently Previewed</Paragraph>
+                        <Paragraph size="xs" color="text-muted">{t("Recently Previewed")}</Paragraph>
                         {recentIds.slice(0, 8).map(id => (
                             <div key={id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "8px" }}>
                                 <Paragraph size="sm">{GuildStore.getGuild(id)?.name ?? id}</Paragraph>
                                 <Button size="min" variant="secondary" disabled={busy} onClick={() => void handleOpen(id)}>
-                                    Open
+                                    {t("Open")}
                                 </Button>
                             </div>
                         ))}
@@ -157,14 +159,19 @@ function GuildLurkModal({ onClose }: { onClose: () => void; }) {
     );
 }
 
+function OpenLurkModalButton() {
+    const { t } = useT();
+    return (
+        <Button onClick={() => openModal(props => <GuildLurkModal onClose={props.onClose} />)}>
+            {t("Open Server Preview / Lurk Modal")}
+        </Button>
+    );
+}
+
 const settings = definePluginSettings({
     openModalButton: {
         type: OptionType.COMPONENT,
-        component: () => (
-            <Button onClick={() => openModal(props => <GuildLurkModal onClose={props.onClose} />)}>
-                Open Server Preview / Lurk Modal
-            </Button>
-        )
+        component: () => <OpenLurkModalButton />
     }
 });
 
@@ -198,7 +205,7 @@ export default definePlugin({
                 const ok = await lurkIntoServer(target);
                 if (!ok) {
                     sendBotMessage(ctx.channel.id, {
-                        content: "Failed to lurk that server (invalid ID/invite or server does not allow lurker previews)."
+                        content: t("Failed to lurk that server (invalid ID/invite or server does not allow lurker previews).")
                     });
                 }
             }

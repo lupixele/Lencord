@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
+import { t } from "@api/i18n";
 import { Settings } from "@api/Settings";
 import { openSettingsTabModal, PluginsTab, ThemesTab } from "@components/settings";
 import { IS_MAC } from "@utils/constants";
@@ -120,7 +121,7 @@ export function formatKeyCode(code: string) {
 }
 
 export function formatKeybind(kb?: Keybind) {
-    if (!kb?.code) return "Unbound";
+    if (!kb?.code) return t("Unbound");
 
     const parts: string[] = [];
     if (kb.ctrl) parts.push("Ctrl");
@@ -157,7 +158,7 @@ export function toggleThemes(options: ToggleThemesOptions) {
 
     if (shouldShowToast) {
         showToast({
-            text: nextEnabled ? "Themes enabled" : "Themes disabled"
+            text: nextEnabled ? t("Themes enabled") : t("Themes disabled")
         });
     }
 }
@@ -168,7 +169,7 @@ export function toggleQuickCss(shouldShowToast: boolean) {
 
     if (shouldShowToast) {
         showToast({
-            text: nextEnabled ? "QuickCSS enabled" : "QuickCSS disabled"
+            text: nextEnabled ? t("QuickCSS enabled") : t("QuickCSS disabled")
         });
     }
 }
