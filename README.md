@@ -21,7 +21,7 @@ The cutest Discord client mod
 -   Privacy friendly: blocks Discord analytics & crash reporting out of the box and has no telemetry
 -   Maintained very actively, broken plugins are usually fixed within 12 hours
 -   Settings sync: Keep your plugins and their settings synchronised between devices / apps (optional)
--   Full Discord multi-language support: Translates Lencord Settings, tabs, all plugins, plugin settings, tags, and slash commands across all 33 Discord locales (including Arabic RTL and an independent Language override)
+-   Japanese and English support: Translates Lencord Settings, tabs, all plugins, plugin settings, tags, and slash commands into Japanese, with English as the base language and fallback
 
 
 ## Installing / Uninstalling

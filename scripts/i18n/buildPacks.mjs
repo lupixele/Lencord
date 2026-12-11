@@ -15,6 +15,9 @@ const TRANSLATIONS_DIR = path.join(ROOT, "src", "i18n", "translations");
 const WORK_DIR = path.join(ROOT, ".i18n-work");
 const OUTPUT_TS = path.join(ROOT, "src", "api", "i18n", "packs", "generated.ts");
 
+// Only these locales get a pack in the shipped build. English is the catalog, so it needs no pack.
+const SHIPPED_LOCALES = ["ja"];
+
 const NON_BASE_LOCALES = [
     "en-GB", "id", "da", "de", "es-ES", "es-419", "fr", "hr", "it", "lt", "hu",
     "nl", "no", "pl", "pt-BR", "ro", "fi", "sv-SE", "vi", "tr", "cs",
@@ -70,6 +73,8 @@ const packs = {};
 const report = [];
 
 for (const locale of NON_BASE_LOCALES) {
+    if (!SHIPPED_LOCALES.includes(locale)) continue;
+
     const filePath = path.join(TRANSLATIONS_DIR, `${locale}.json`);
     if (!fs.existsSync(filePath)) {
         console.warn(`Skipping ${locale}: no translations yet`);
@@ -123,7 +128,7 @@ const lines = [
     " */",
     "",
     "export const LOCALE_PACKS: Record<string, string> = {",
-    ...NON_BASE_LOCALES.filter(locale => packs[locale]).map(locale => `    ${JSON.stringify(locale)}: ${JSON.stringify(packs[locale])},`),
+    ...SHIPPED_LOCALES.filter(locale => packs[locale]).map(locale => `    ${JSON.stringify(locale)}: ${JSON.stringify(packs[locale])},`),
     "};",
     "",
 ];
@@ -132,5 +137,5 @@ fs.mkdirSync(path.dirname(OUTPUT_TS), { recursive: true });
 fs.writeFileSync(OUTPUT_TS, lines.join("\n"), "utf8");
 
 const totalB64KB = Object.values(packs).reduce((acc, s) => acc + s.length, 0) / 1024;
-console.log(`Built ${NON_BASE_LOCALES.length} locale packs (${totalB64KB.toFixed(1)} KB Base64 total) -> ${path.relative(ROOT, OUTPUT_TS)}`);
+console.log(`Built ${Object.keys(packs).length} locale packs (${totalB64KB.toFixed(1)} KB Base64 total) -> ${path.relative(ROOT, OUTPUT_TS)}`);
 console.table(report);

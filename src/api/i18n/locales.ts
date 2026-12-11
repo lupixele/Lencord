@@ -43,6 +43,9 @@ export const DISCORD_LOCALES = [
 export type DiscordLocale = typeof DISCORD_LOCALES[number];
 export type LencordLanguageSetting = "auto" | DiscordLocale;
 
+// Locales that have a translation pack in this build. English is the catalog itself.
+export const SHIPPED_LOCALES: readonly DiscordLocale[] = ["en-US", "ja"];
+
 export interface DiscordLocaleMeta {
     code: DiscordLocale;
     nativeName: string;
@@ -135,6 +138,10 @@ export function normalizeDiscordLocale(raw?: string | null): DiscordLocale {
     if (baseExact) return baseExact;
 
     return "en-US";
+}
+
+export function isShippedLocale(locale: DiscordLocale): boolean {
+    return SHIPPED_LOCALES.includes(locale);
 }
 
 export function isRtlLocale(locale: DiscordLocale): boolean {

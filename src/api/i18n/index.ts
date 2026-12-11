@@ -13,7 +13,7 @@ import { wordsFromCamel, wordsToTitle } from "@utils/text";
 import { onceReady } from "@webpack";
 import { FluxDispatcher, LocaleStore, useEffect, useState } from "@webpack/common";
 
-import { DISCORD_LOCALE_INFO, DISCORD_LOCALES, DiscordLocale, DiscordLocaleMeta, isRtlLocale, normalizeDiscordLocale } from "./locales";
+import { DISCORD_LOCALE_INFO, DISCORD_LOCALES, DiscordLocale, DiscordLocaleMeta, isRtlLocale, isShippedLocale, normalizeDiscordLocale } from "./locales";
 
 export * from "./locales";
 
@@ -53,12 +53,13 @@ export function getDetectedDiscordLocale(): DiscordLocale {
     return "en-US";
 }
 
+// Only shipped locales have a pack. Other locales use the English catalog.
 export function getActiveLocale(): DiscordLocale {
     const configured = Settings.language;
-    if (!configured || configured === "auto") {
-        return getDetectedDiscordLocale();
-    }
-    return normalizeDiscordLocale(configured);
+    const locale = !configured || configured === "auto"
+        ? getDetectedDiscordLocale()
+        : normalizeDiscordLocale(configured);
+    return isShippedLocale(locale) ? locale : "en-US";
 }
 
 export function getEffectiveLocaleInfo(): DiscordLocaleMeta {
@@ -204,7 +205,7 @@ export function getAllLocaleOptions(): Array<{ label: string; value: string; }> 
             label: t("Same as Discord ({language})", { language: detectedInfo.nativeName }),
             value: "auto",
         },
-        ...DISCORD_LOCALES.map(code => {
+        ...DISCORD_LOCALES.filter(isShippedLocale).map(code => {
             const info = DISCORD_LOCALE_INFO[code];
             const label = info.nativeName === info.englishName
                 ? info.nativeName
