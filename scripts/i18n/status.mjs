@@ -112,6 +112,7 @@ const lines = [
     "- Keep Discord terms that have no official translation (`Nitro`, `Guild`, `Boost`) as Discord translates them.",
     "- Do not translate `@plugin/*`, `@tag/*` or `@setting/*` key names. Translate only their values.",
     "- A locale becomes a shipped pack only when all 1745 keys are translated. Untranslated keys fall back to English at runtime.",
+    "- Progress is committed. `buildPacks.mjs` merges `.i18n-work/<locale>/cache.json` into `src/i18n/translations/<locale>.json`, so a partial locale survives a fresh checkout even though `.i18n-work/` is gitignored.",
     "",
     "## Resume in Antigravity",
     "",
