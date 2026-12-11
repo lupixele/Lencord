@@ -27,9 +27,33 @@ The cutest Discord client mod
 
 Download and run **[Lencord Installer](https://github.com/lupixele/LencordInstaller/releases/latest)** (`LencordInstaller.exe` on Windows or `LencordInstaller-linux` on Linux). Once installed, Discord's built-in updater automatically receives updates from this fork whenever upstream Vencord or custom changes ship.
 
+## Custom Lencord Plugins
+
+In addition to all upstream Vencord plugins, Lencord bundles:
+
+- **Keybinds** & global **Theme Toggle** (`Ctrl+Alt+T` / titlebar button)
+- **FixLinkPreviews**: Embed-friendly rewriter and tracking-parameter stripper for X/Twitter, Instagram, TikTok, Reddit, Bluesky, Pixiv, Twitch, Bilibili, and more
+- **SplitLargeMessages**: Markdown-aware splitter (reopening codeblocks and spoilers), `/long`, and an unlimited composer modal
+- **BulkDeleteMessages**: Multi-select message deletion across DMs and server channels with rate-limit handling
+- **CompressUploads**: Automatic pre-upload image downscaling/recompression plus a pre-upload chat bar button
+- **DnDBanners**: Silent in-app message banners while your status is set to Do Not Disturb
+- **LocalMessageEdit**: Client-side persistent local message edits
+- **StaffTags**: Role-permission-derived `Owner`, `Admin`, `Manager`, and `Mod` badges
+- **CleanChannelNames**: Strips decorative Unicode emojis, divider symbols, and stylized fonts from channel names
+- **SilentLeave**: Leave group DMs quietly via `?silent=true`
+- **GuildLurk**: Preview servers via invite/guild ID without joining (`/lurk`)
+- **UserActivityNotifications**: Watch specific users or friends for status changes, typing, and messages with an activity log
+- **FastDeleteChannels**: Permission-gated instant channel deletion
+- **HypeSquad**: Quick HypeSquad House switcher and `/hypesquad`
+- **MessageHighlights**: Custom mention and reply highlight tinting and accent bars
+- **ExpandMessageBar**: Chat bar toggle to expand message composer height
+- **CopyProfileBios**: Copy user bios and pronouns from user context menus
+- **VoiceChannelOptions**: Auto join call volume, preferred output device, auto mute/deafen, chime toggles, and `/goodbye` Soundboard leave sound
+
 ### Attribution
 
-Lencord is an active fork of **[Vencord](https://github.com/Vendicated/Vencord)** licensed under **GPL-3.0-or-later**. Thanks to Vendicated and all Vencord contributors for the original client mod and installer (`Vencord/Installer`).
+- Lencord is an active fork of **[Vencord](https://github.com/Vendicated/Vencord)** licensed under **GPL-3.0-or-later**. Thanks to Vendicated and all Vencord contributors for the original client mod and installer (`Vencord/Installer`).
+- Several custom Lencord plugins listed above were adapted cleanly for Discord Desktop from **[Venus-Patches](https://github.com/VenusIsJaded/Venus-Patches)** (GPL-3.0) and original community plugin concepts cited there (including `SplitLargeMessages` by sunnie, `StaffTag` by mwittrien, `SilentLeave` by coder.gg, and `GuildLurk` by fshin).
 
 ## Join our Support/Community Server
 

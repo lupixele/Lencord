@@ -1,0 +1,35 @@
+.vc-staff-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    padding: 0 5px;
+    margin-left: 5px;
+    border-radius: 4px;
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 15px;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    vertical-align: middle;
+    user-select: none;
+}
+
+.vc-staff-tag-owner {
+    color: #f0b232;
+    background: rgba(240, 178, 50, 0.16);
+}
+
+.vc-staff-tag-admin {
+    color: #f23f43;
+    background: rgba(242, 63, 67, 0.16);
+}
+
+.vc-staff-tag-manager {
+    color: #5865f2;
+    background: rgba(88, 101, 242, 0.18);
+}
+
+.vc-staff-tag-mod {
+    color: #23a55a;
+    background: rgba(35, 165, 90, 0.16);
+}
