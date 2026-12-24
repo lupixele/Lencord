@@ -161,48 +161,6 @@ function findLargestActiveVideo(): HTMLVideoElement | null {
     return best;
 }
 
-function findTopControlsBar(video: HTMLVideoElement): HTMLElement | null {
-    // Walk up from the <video> so we don't stop at a small inner tile wrapper
-    let el: HTMLElement | null = video.parentElement;
-    for (let depth = 0; el && depth < 14; depth++, el = el.parentElement) {
-        const topControls = el.querySelector<HTMLElement>('[class*="topControls"]');
-        if (topControls) return topControls;
-    }
-
-    // Fallback: look directly for the hover header bar in the document
-    const fallback = document.querySelector<HTMLElement>('[class*="callContainer"] [class*="topControls"], [class*="topControls_"]');
-    if (fallback) return fallback;
-
-    // Last-resort fallback: locate the row holding the LIVE stream quality badge
-    const badges = Array.from(document.querySelectorAll<HTMLElement>("div, span"));
-    const liveBadge = badges.find(node => {
-        if (node.children.length > 0) return false;
-        const txt = node.textContent?.trim();
-        return txt === "LIVE";
-    });
-    if (liveBadge) {
-        let row: HTMLElement | null = liveBadge.parentElement;
-        for (let depth = 0; row && depth < 6; depth++, row = row.parentElement) {
-            const rect = row.getBoundingClientRect();
-            if (rect.width >= 300 && rect.height >= 28 && rect.height <= 90) {
-                return row;
-            }
-        }
-    }
-
-    return null;
-}
-
-function findStreamHeaderTarget(): { container: HTMLElement; video: VideoWithFrameCallback; } | null {
-    const video = findLargestActiveVideo();
-    if (!video) return null;
-
-    const topControls = findTopControlsBar(video);
-    if (!topControls) return null;
-
-    return { container: topControls, video };
-}
-
 function updateBadgeText() {
     if (!activeBadge) return;
     if (lastStreamFps === null) {
@@ -227,28 +185,22 @@ function cleanupStreamBadge() {
 
 function syncStreamHeader() {
     try {
-        const target = findStreamHeaderTarget();
-        if (!target) {
-            if (activeBadge && !activeBadge.isConnected) {
+        const video = findLargestActiveVideo();
+        if (!video) {
+            if (activeBadge || activeVideo) {
                 cleanupStreamBadge();
             }
             return;
         }
-
-        const { container, video } = target;
 
         if (!activeBadge) {
             activeBadge = document.createElement("span");
             activeBadge.className = "vc-video-fps-counter vc-video-fps-counter-stream";
         }
 
-        if (getComputedStyle(container).position === "static") {
-            container.style.position = "relative";
-        }
-
-        // Mount directly inside the hover header bar so it fades in/out with the controls
-        if (activeBadge.parentElement !== container) {
-            container.appendChild(activeBadge);
+        // Mount on document.body in the empty top bar space so it stays visible all the time while watching a stream
+        if (activeBadge.parentElement !== document.body) {
+            document.body.appendChild(activeBadge);
         }
 
         if (activeVideo !== video) {
