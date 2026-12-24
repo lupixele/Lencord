@@ -64,10 +64,12 @@ function getObjectProp(node: ObjectLiteralExpression, name: string) {
 function parseDevs() {
     const file = createSourceFile("constants.ts", readFileSync("src/utils/constants.ts", "utf8"), ScriptTarget.Latest);
 
+    let foundDevs = false;
+
     for (const child of file.getChildAt(0).getChildren()) {
         if (!isVariableStatement(child)) continue;
 
-        const devsDeclaration = child.declarationList.declarations.find(d => hasName(d, "Devs"));
+        const devsDeclaration = child.declarationList.declarations.find(d => hasName(d, "Devs") || hasName(d, "EquicordDevs"));
         if (!devsDeclaration?.initializer || !isCallExpression(devsDeclaration.initializer)) continue;
 
         const value = devsDeclaration.initializer.arguments[0];
@@ -86,10 +88,10 @@ function parseDevs() {
             };
         }
 
-        return;
+        foundDevs = true;
     }
 
-    throw new Error("Could not find Devs constant");
+    if (!foundDevs) throw new Error("Could not find Devs constant");
 }
 
 async function parseFile(fileName: string) {

@@ -131,6 +131,7 @@ let stopActiveSampler: (() => void) | null = null;
 let activeBadge: HTMLSpanElement | null = null;
 let lastStreamFps: number | null = null;
 let observer: MutationObserver | null = null;
+let pollTimer: number | null = null;
 let pendingSync = false;
 
 function scheduleSync() {
@@ -144,21 +145,27 @@ function scheduleSync() {
 
 function findLargestActiveVideo(): HTMLVideoElement | null {
     const videos = Array.from(document.querySelectorAll("video"));
-    let best: HTMLVideoElement | null = null;
-    let bestArea = 0;
+    let bestLoaded: HTMLVideoElement | null = null;
+    let bestLoadedArea = 0;
+    let bestVisible: HTMLVideoElement | null = null;
+    let bestVisibleArea = 0;
 
     for (const video of videos) {
         if (!video.isConnected) continue;
         const rect = video.getBoundingClientRect();
         const area = rect.width * rect.height;
         if (area <= 0) continue;
-        if (video.videoWidth > 0 && video.videoHeight > 0 && area > bestArea) {
-            best = video;
-            bestArea = area;
+        if (video.videoWidth > 0 && video.videoHeight > 0 && area > bestLoadedArea) {
+            bestLoaded = video;
+            bestLoadedArea = area;
+        }
+        if (rect.width >= 200 && rect.height >= 120 && area > bestVisibleArea) {
+            bestVisible = video;
+            bestVisibleArea = area;
         }
     }
 
-    return best;
+    return bestLoaded ?? bestVisible;
 }
 
 function updateBadgeText() {
@@ -195,7 +202,8 @@ function syncStreamHeader() {
 
         if (!activeBadge) {
             activeBadge = document.createElement("span");
-            activeBadge.className = "vc-video-fps-counter vc-video-fps-counter-stream";
+            activeBadge.id = "vc-video-fps-overlay";
+            activeBadge.className = "vc-video-fps-counter";
         }
 
         // Mount on document.body in the empty top bar space so it stays visible all the time while watching a stream
@@ -289,10 +297,15 @@ export default definePlugin({
         syncStreamHeader();
         observer = new MutationObserver(scheduleSync);
         observer.observe(document.body, { childList: true, subtree: true });
+        pollTimer = window.setInterval(syncStreamHeader, 1000);
     },
     stop() {
         observer?.disconnect();
         observer = null;
+        if (pollTimer !== null) {
+            clearInterval(pollTimer);
+            pollTimer = null;
+        }
         pendingSync = false;
         cleanupStreamBadge();
     },
