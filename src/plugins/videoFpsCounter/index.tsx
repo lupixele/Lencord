@@ -142,43 +142,71 @@ function scheduleSync() {
     });
 }
 
-function findStreamHeaderTarget(): { container: Element; after: Element; video: VideoWithFrameCallback; } | null {
-    const videos = Array.from(document.querySelectorAll("video")) as VideoWithFrameCallback[];
+function findLargestActiveVideo(): HTMLVideoElement | null {
+    const videos = Array.from(document.querySelectorAll("video"));
+    let best: HTMLVideoElement | null = null;
+    let bestArea = 0;
 
     for (const video of videos) {
-        if (!video.videoWidth || !video.videoHeight) continue;
-        const container = video.closest('[class*="callContainer"], [class*="videoWrapper"], [class*="wrapper_"], [class*="root_"]');
-        if (!container) continue;
-
-        const topControls = container.querySelector('[class*="topControls"]');
-        if (!topControls) continue;
-
-        // Prefer the title text node ending with "'s Screen" or "’s Screen"
-        const candidates = Array.from(topControls.querySelectorAll("h1, h2, h3, [class*='title'], span, div"));
-        const screenTitle = candidates.find(el => {
-            if (el.children.length > 0) return false;
-            const txt = el.textContent?.trim() ?? "";
-            return txt.length > 0 && /['’]s\s+screen$/i.test(txt);
-        });
-
-        if (screenTitle?.parentElement) {
-            return { container: screenTitle.parentElement, after: screenTitle, video };
+        if (!video.isConnected) continue;
+        const rect = video.getBoundingClientRect();
+        const area = rect.width * rect.height;
+        if (area <= 0) continue;
+        if (video.videoWidth > 0 && video.videoHeight > 0 && area > bestArea) {
+            best = video;
+            bestArea = area;
         }
+    }
 
-        // Fallback: place after the left-side title wrapper inside topControls
-        const headerLeft = topControls.querySelector('[class*="titleWrapper"], [class*="headerTitle"], [class*="toolbar"] > :first-child');
-        if (headerLeft) {
-            return { container: headerLeft, after: headerLeft.lastElementChild ?? headerLeft, video };
+    return best;
+}
+
+function findTopControlsBar(video: HTMLVideoElement): HTMLElement | null {
+    // Walk up from the <video> so we don't stop at a small inner tile wrapper
+    let el: HTMLElement | null = video.parentElement;
+    for (let depth = 0; el && depth < 14; depth++, el = el.parentElement) {
+        const topControls = el.querySelector<HTMLElement>('[class*="topControls"]');
+        if (topControls) return topControls;
+    }
+
+    // Fallback: look directly for the hover header bar in the document
+    const fallback = document.querySelector<HTMLElement>('[class*="callContainer"] [class*="topControls"], [class*="topControls_"]');
+    if (fallback) return fallback;
+
+    // Last-resort fallback: locate the row holding the LIVE stream quality badge
+    const badges = Array.from(document.querySelectorAll<HTMLElement>("div, span"));
+    const liveBadge = badges.find(node => {
+        if (node.children.length > 0) return false;
+        const txt = node.textContent?.trim();
+        return txt === "LIVE";
+    });
+    if (liveBadge) {
+        let row: HTMLElement | null = liveBadge.parentElement;
+        for (let depth = 0; row && depth < 6; depth++, row = row.parentElement) {
+            const rect = row.getBoundingClientRect();
+            if (rect.width >= 300 && rect.height >= 28 && rect.height <= 90) {
+                return row;
+            }
         }
     }
 
     return null;
 }
 
+function findStreamHeaderTarget(): { container: HTMLElement; video: VideoWithFrameCallback; } | null {
+    const video = findLargestActiveVideo();
+    if (!video) return null;
+
+    const topControls = findTopControlsBar(video);
+    if (!topControls) return null;
+
+    return { container: topControls, video };
+}
+
 function updateBadgeText() {
     if (!activeBadge) return;
     if (lastStreamFps === null) {
-        activeBadge.textContent = "";
+        activeBadge.textContent = "-- fps";
         return;
     }
     if (activeVideo && (activeVideo.paused || activeVideo.ended) && !settings.store.showWhenPaused) {
@@ -207,20 +235,20 @@ function syncStreamHeader() {
             return;
         }
 
-        const { container, after, video } = target;
+        const { container, video } = target;
 
         if (!activeBadge) {
             activeBadge = document.createElement("span");
             activeBadge.className = "vc-video-fps-counter vc-video-fps-counter-stream";
         }
 
-        // Insert right after the "<name>'s Screen" element inside the hover controls bar
-        if (after === container) {
-            if (activeBadge.parentElement !== container) {
-                container.appendChild(activeBadge);
-            }
-        } else if (activeBadge.previousElementSibling !== after) {
-            after.insertAdjacentElement("afterend", activeBadge);
+        if (getComputedStyle(container).position === "static") {
+            container.style.position = "relative";
+        }
+
+        // Mount directly inside the hover header bar so it fades in/out with the controls
+        if (activeBadge.parentElement !== container) {
+            container.appendChild(activeBadge);
         }
 
         if (activeVideo !== video) {
