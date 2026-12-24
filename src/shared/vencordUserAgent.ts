@@ -9,4 +9,5 @@ import gitRemote from "~git-remote";
 
 export { gitHash, gitRemote };
 
+export const gitHashShort = gitHash.slice(0, 9);
 export const VENCORD_USER_AGENT = `Vencord/${gitHash}${gitRemote ? ` (https://github.com/${gitRemote})` : ""}`;

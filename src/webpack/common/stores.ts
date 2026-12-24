@@ -19,7 +19,7 @@
 import { ConstEnumToRuntimeEnum } from "@utils/types";
 import * as t from "@vencord/discord-types";
 import * as enums from "@vencord/discord-types/enums";
-import { findByCodeLazy, findByPropsLazy } from "@webpack";
+import { findByCodeLazy, findByPropsLazy, findStoreLazy } from "@webpack";
 
 import { waitForStore } from "./internal";
 
@@ -188,3 +188,5 @@ waitForStore("ThemeStore", m => {
     // For this reason, use a non import access here.
     Vencord.Api.Themes.initQuickCssThemeStore(m);
 });
+
+export const ApplicationStreamingSettingsStore: any = findStoreLazy("ApplicationStreamingSettingsStore");

@@ -311,3 +311,16 @@ type ResolveUseSettings<T extends object> = {
     : Key
     : never;
 };
+
+export function migratePluginToSettings(deleteOldSettings: boolean, newName: string, oldName: string, ...settingNames: string[]) {
+    const { plugins } = SettingsStore.plain;
+    const newPlugin = plugins[newName];
+    const oldPlugin = plugins[oldName];
+    if (!oldPlugin || !newPlugin) return;
+    for (const name of settingNames) {
+        if (name in oldPlugin && !(name in newPlugin)) {
+            newPlugin[name] = oldPlugin[name];
+            if (deleteOldSettings) delete oldPlugin[name];
+        }
+    }
+}

@@ -16,7 +16,10 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
-import { DevsById } from "./constants";
+import { User } from "@vencord/discord-types";
+import { GuildMemberStore, IconUtils } from "@webpack/common";
+
+import { DevsById, EquicordDevsById } from "./constants";
 
 /**
  * Calls .join(" ") on the arguments
@@ -76,10 +79,28 @@ export function identity<T>(value: T): T {
 }
 
 export const isPluginDev = (id: string) => Object.hasOwn(DevsById, id);
+export const isEquicordPluginDev = (id: string) => Object.hasOwn(EquicordDevsById, id) || isPluginDev(id);
 export const shouldShowContributorBadge = (id: string) => isPluginDev(id) && DevsById[id].badge !== false;
 
 export function pluralise(amount: number, singular: string, plural = singular + "s") {
     return amount === 1 ? `${amount} ${singular}` : `${amount} ${plural}`;
+}
+
+export const pluralize = pluralise;
+
+export function getUserAvatarUrl(user: User, guildId?: string, canAnimate?: boolean, size?: number): string {
+    const memberAvatar = guildId ? GuildMemberStore.getMember(guildId, user.id)?.avatar || null : null;
+    if (memberAvatar) {
+        return IconUtils.getGuildMemberAvatarURLSimple({
+            guildId: guildId!,
+            userId: user.id,
+            avatar: memberAvatar,
+            canAnimate,
+            size
+        });
+    }
+
+    return IconUtils.getUserAvatarURL(user, canAnimate, size) ?? IconUtils.getDefaultAvatarURL(user.id, user?.discriminator);
 }
 
 export function interpolateIfDefined(strings: TemplateStringsArray, ...args: any[]) {
