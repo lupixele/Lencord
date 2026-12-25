@@ -1,5 +1,3 @@
-import { makeLazy } from "./lazy";
-
 /*
  * Vencord, a modification for Discord's desktop app
  * Copyright (c) 2022 Vendicated and contributors
@@ -17,6 +15,8 @@ import { makeLazy } from "./lazy";
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
+
+import { makeLazy } from "./lazy";
 
 // The below code is only used on the Desktop (electron) build of Vencord.
 // Browser (extension) builds do not contain these remote imports.

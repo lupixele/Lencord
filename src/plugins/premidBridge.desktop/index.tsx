@@ -5,6 +5,10 @@
  */
 
 import { definePluginSettings } from "@api/Settings";
+import { Heading } from "@components/Heading";
+import { Link } from "@components/Link";
+import { Margins } from "@components/margins";
+import { Paragraph } from "@components/Paragraph";
 import { Devs } from "@utils/constants";
 import { Logger } from "@utils/Logger";
 import definePlugin, { OptionType, PluginNative } from "@utils/types";
@@ -18,24 +22,26 @@ const Native = VencordNative.pluginHelpers.PreMiDBridge as PluginNative<typeof i
 const logger = new Logger("PreMiDBridge");
 
 const SOCKET_ID = "premid-bridge";
-const FALLBACK_APP_ID = "1027700191558320188";
+const WEB_PRESENCE_CLIENT_ID = "1366752683628957767";
 const POLL_INTERVAL_MS = 1000;
 const TRACKING_PARAMS = new Set([
     "utm_source", "utm_medium", "utm_campaign", "utm_term", "utm_content",
     "fbclid", "gclid", "si", "feature", "ref", "ref_src",
 ]);
 
+const assetCache = new Map<string, string | null>();
+
 const settings = definePluginSettings({
     port: {
         type: OptionType.NUMBER,
-        default: 3020,
-        description: "Localhost port (127.0.0.1) for the browser extension to send Rich Presence payloads to",
+        default: 3000,
+        description: "Localhost port (127.0.0.1) — default 3000 matches the Web Presence browser extension",
         restartNeeded: true,
     },
     authToken: {
         type: OptionType.STRING,
         default: "",
-        description: "Optional shared secret token (must match X-Lencord-Token in the browser extension)",
+        description: "Optional shared secret token (X-Lencord-Token); leave empty for the stock Web Presence extension",
         restartNeeded: true,
     },
     showButtons: {
@@ -48,6 +54,12 @@ const settings = definePluginSettings({
 let pollTimer: number | null = null;
 let lastSeq = -1;
 
+function normalizeTimestamp(ts: number | undefined): number | undefined {
+    if (typeof ts !== "number" || !Number.isFinite(ts) || ts <= 0) return undefined;
+    // Convert Unix seconds (PreMiD / Web Presence) to milliseconds (Discord)
+    return ts < 1e12 ? Math.floor(ts * 1000) : Math.floor(ts);
+}
+
 function cleanImageUrl(raw: string | undefined): string | undefined {
     if (!raw || typeof raw !== "string") return undefined;
     const trimmed = raw.trim();
@@ -56,7 +68,6 @@ function cleanImageUrl(raw: string | undefined): string | undefined {
 
     try {
         const parsed = new URL(trimmed);
-        // Canonical short thumbnail for YouTube
         if (parsed.hostname.includes("ytimg.com") || parsed.hostname.includes("youtube.com")) {
             const match = parsed.pathname.match(/\/vi(?:_webp)?\/([a-zA-Z0-9_-]{11})\//);
             if (match) return `https://i.ytimg.com/vi/${match[1]}/hqdefault.jpg`;
@@ -76,10 +87,20 @@ function cleanImageUrl(raw: string | undefined): string | undefined {
 async function resolveAsset(appId: string, rawKey: string | undefined): Promise<string | undefined> {
     const key = cleanImageUrl(rawKey);
     if (!key) return undefined;
+
+    const cacheKey = `${appId}:${key}`;
+    if (assetCache.has(cacheKey)) {
+        return assetCache.get(cacheKey) ?? undefined;
+    }
+
     try {
         const [asset] = await ApplicationAssetUtils.fetchAssetIds(appId, [key]);
+        if (assetCache.size > 200) assetCache.clear();
+        assetCache.set(cacheKey, asset ?? null);
         return asset;
-    } catch {
+    } catch (err) {
+        logger.warn(`Failed to resolve asset "${key}" for app ${appId}`, err);
+        assetCache.set(cacheKey, null);
         return undefined;
     }
 }
@@ -96,7 +117,7 @@ async function dispatchActivity(incoming: IncomingActivity | null) {
 
     const appId = typeof incoming.clientId === "string" && /^\d{17,20}$/.test(incoming.clientId)
         ? incoming.clientId
-        : FALLBACK_APP_ID;
+        : WEB_PRESENCE_CLIENT_ID;
 
     const [largeImage, smallImage] = await Promise.all([
         resolveAsset(appId, incoming.largeImageKey),
@@ -107,10 +128,12 @@ async function dispatchActivity(incoming: IncomingActivity | null) {
     if (largeImage) {
         assets.large_image = largeImage;
         if (incoming.largeImageText) assets.large_text = incoming.largeImageText.slice(0, 128);
+        if (incoming.largeImageUrl && /^https?:\/\//i.test(incoming.largeImageUrl)) assets.large_url = incoming.largeImageUrl;
     }
     if (smallImage) {
         assets.small_image = smallImage;
         if (incoming.smallImageText) assets.small_text = incoming.smallImageText.slice(0, 128);
+        if (incoming.smallImageUrl && /^https?:\/\//i.test(incoming.smallImageUrl)) assets.small_url = incoming.smallImageUrl;
     }
 
     const buttons = settings.store.showButtons && Array.isArray(incoming.buttons)
@@ -119,27 +142,35 @@ async function dispatchActivity(incoming: IncomingActivity | null) {
             .slice(0, 2)
         : [];
 
-    const activity: Activity = {
+    const start = normalizeTimestamp(incoming.startTimestamp);
+    const end = normalizeTimestamp(incoming.endTimestamp);
+
+    const activity: Record<string, any> = {
         application_id: appId,
-        name: (incoming.name || "Browser").slice(0, 128),
+        name: (incoming.name || "Web Presence").slice(0, 128),
         type: typeof incoming.type === "number" ? incoming.type : ActivityType.WATCHING,
+        flags: 1 << 0,
         details: incoming.details?.slice(0, 128) || undefined,
+        details_url: incoming.detailsUrl && /^https?:\/\//i.test(incoming.detailsUrl) ? incoming.detailsUrl : undefined,
         state: incoming.state?.slice(0, 128) || undefined,
         url: incoming.url && /^https?:\/\//i.test(incoming.url) ? incoming.url : undefined,
-        timestamps: (incoming.startTimestamp || incoming.endTimestamp)
-            ? {
-                start: incoming.startTimestamp,
-                end: incoming.endTimestamp,
-            }
-            : undefined,
+        status_display_type: typeof incoming.statusDisplayType === "number" ? incoming.statusDisplayType : undefined,
+        timestamps: (start || end) ? { start, end } : undefined,
         assets: Object.keys(assets).length > 0 ? assets : undefined,
         buttons: buttons.length > 0 ? buttons.map(b => b.label.slice(0, 32)) : undefined,
         metadata: buttons.length > 0 ? { button_urls: buttons.map(b => b.url) } : undefined,
-    } as Activity;
+    };
+
+    for (const k in activity) {
+        if (k === "type" || k === "flags" || k === "status_display_type") continue;
+        if (activity[k] === undefined || activity[k] === null || (Array.isArray(activity[k]) && activity[k].length === 0)) {
+            delete activity[k];
+        }
+    }
 
     FluxDispatcher.dispatch({
         type: "LOCAL_ACTIVITY_UPDATE",
-        activity,
+        activity: activity as Activity,
         socketId: SOCKET_ID,
     });
 }
@@ -151,19 +182,34 @@ async function poll() {
         lastSeq = res.seq;
         await dispatchActivity(res.activity);
     } catch (err) {
-        logger.error("Failed to poll PreMiD bridge activity", err);
+        logger.error("Failed to poll PreMiD/Web Presence bridge activity", err);
     }
 }
 
 export default definePlugin({
     name: "PreMiDBridge",
-    description: "Localhost bridge (127.0.0.1) that receives Rich Presence updates from the browser extension without any extra app or login",
+    description: "Built-in localhost bridge for the open-source Web Presence extension (and custom bridges) — full per-site options, cover art, and Activity Library with no extra app or login",
     tags: ["Activity", "Utility"],
     authors: [Devs.lupixele],
     settings,
 
+    settingsAboutComponent: () => (
+        <>
+            <Heading className={Margins.bottom8}>Use with Web Presence (no desktop app needed)</Heading>
+            <Paragraph>
+                Install the open-source <Link href="https://github.com/KanashiiDev/web-presence">Web Presence</Link> browser extension
+                (Chrome Web Store or Firefox Add-ons) and install sites from its Activity Library — it has full per-site settings,
+                cover art, favicons, buttons, custom CSS selectors for any random site, and a userscript engine.
+            </Paragraph>
+            <Paragraph className={Margins.top8}>
+                Keep this plugin enabled on port <strong>3000</strong> with <strong>Auth Token</strong> empty so Web Presence connects straight to Lencord with no extra desktop app or login.
+            </Paragraph>
+        </>
+    ),
+
     async start() {
         lastSeq = -1;
+        assetCache.clear();
         const result = await Native.startServer(settings.store.port, settings.store.authToken);
         if (!result.ok) {
             logger.error(`Failed to start localhost bridge on port ${settings.store.port}: ${result.error}`);
@@ -178,6 +224,7 @@ export default definePlugin({
             pollTimer = null;
         }
         lastSeq = -1;
+        assetCache.clear();
         await dispatchActivity(null).catch(() => null);
         await Native.stopServer().catch(() => null);
     },
