@@ -30,7 +30,7 @@ export interface IncomingActivity {
 const WEB_PRESENCE_CLIENT_ID = "1366752683628957767";
 const MAX_BODY_BYTES = 256 * 1024;
 const CLIENT_TIMEOUT_MS = 30_000;
-const STALE_TIMEOUT_MS = 30_000;
+const STALE_TIMEOUT_MS = 7_000;
 
 let server: http.Server | null = null;
 let currentPort = 0;
