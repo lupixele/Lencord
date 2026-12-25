@@ -141,8 +141,17 @@ function buildFromWebPresence(data: Record<string, any>, now: number): IncomingA
     const rawDisplayType = Number(s.statusDisplayType);
     const statusDisplayType = rawDisplayType === 0 || rawDisplayType === 1 || rawDisplayType === 2 ? rawDisplayType : 1;
 
-    // Large image
-    let largeImageKey = "key-default";
+    // Large image (fallback to site icon instead of key-default when no cover art is provided)
+    let linkHostname = "";
+    if (dataLink) {
+        try {
+            linkHostname = new URL(dataLink).hostname.replace(/^www\./, "");
+        } catch {
+            // Invalid link URL
+        }
+    }
+
+    let largeImageKey = linkHostname ? `https://icons.duckduckgo.com/ip3/${encodeURIComponent(linkHostname)}.ico` : "key-default";
     if (s.customCover && s.customCoverUrl) {
         largeImageKey = String(s.customCoverUrl).trim();
     } else if (showCover && dataImage && !dataImage.startsWith("data:")) {
@@ -151,25 +160,20 @@ function buildFromWebPresence(data: Record<string, any>, now: number): IncomingA
         largeImageKey = String(s.customPlaceholderUrl).trim();
     }
     if (largeImageKey.length > 299) {
-        largeImageKey = "key-default";
+        largeImageKey = linkHostname ? `https://icons.duckduckgo.com/ip3/${encodeURIComponent(linkHostname)}.ico` : "key-default";
     }
 
-    // Small favicon icon
+    // Small favicon icon (DuckDuckGo ip3 returns direct HTTP 200 without redirect)
     let smallImageKey: string | undefined;
     let smallImageText: string | undefined;
     let largeImageText: string | undefined;
     if (!artistIsIntentionallyEmpty && showSource && showArtist) {
         largeImageText = dataSource;
     }
-    if (!artistIsIntentionallyEmpty && s.showFavIcon && dataLink) {
-        try {
-            const { hostname } = new URL(dataLink);
-            smallImageKey = `https://www.google.com/s2/favicons?domain=${encodeURIComponent(hostname)}&sz=64`;
-            smallImageText = dataSource || hostname;
-            largeImageText = undefined;
-        } catch {
-            // Invalid link URL; skip favicon
-        }
+    if (!artistIsIntentionallyEmpty && s.showFavIcon && linkHostname) {
+        smallImageKey = `https://icons.duckduckgo.com/ip3/${encodeURIComponent(linkHostname)}.ico`;
+        smallImageText = dataSource || linkHostname;
+        largeImageText = undefined;
     }
 
     // Buttons (merge incoming + custom buttons, max 2)

@@ -84,22 +84,78 @@ function cleanImageUrl(raw: string | undefined): string | undefined {
     }
 }
 
+const SITE_LOGOS: Record<string, string> = {
+    "youtube.com": "https://cdn.rcd.gg/PreMiD/websites/Y/YouTube/assets/logo.png",
+    "youtu.be": "https://cdn.rcd.gg/PreMiD/websites/Y/YouTube/assets/logo.png",
+    "github.com": "https://cdn.rcd.gg/PreMiD/websites/G/GitHub/assets/logo.png",
+    "twitch.tv": "https://cdn.rcd.gg/PreMiD/websites/T/Twitch/assets/logo.png",
+    "netflix.com": "https://cdn.rcd.gg/PreMiD/websites/N/Netflix/assets/logo.png",
+    "crunchyroll.com": "https://cdn.rcd.gg/PreMiD/websites/C/Crunchyroll/assets/logo.png",
+    "spotify.com": "https://cdn.rcd.gg/PreMiD/websites/S/Spotify/assets/logo.png",
+    "reddit.com": "https://cdn.rcd.gg/PreMiD/websites/R/Reddit/assets/logo.png",
+    "anilist.co": "https://cdn.rcd.gg/PreMiD/websites/A/AniList/assets/logo.png",
+};
+
+function getHostnameFromActivity(incoming: IncomingActivity): string | undefined {
+    const candidates = [
+        incoming.url,
+        incoming.detailsUrl,
+        incoming.largeImageUrl,
+        incoming.buttons?.[0]?.url,
+    ];
+    for (const raw of candidates) {
+        if (!raw) continue;
+        try {
+            return new URL(raw).hostname.replace(/^www\./, "").toLowerCase();
+        } catch {
+            // Skip invalid URL
+        }
+    }
+    if (incoming.name && /^[a-z0-9.-]+\.[a-z]{2,}$/i.test(incoming.name.trim())) {
+        return incoming.name.trim().replace(/^www\./i, "").toLowerCase();
+    }
+    return undefined;
+}
+
+function getFallbackSiteIcon(incoming: IncomingActivity): string | undefined {
+    const host = getHostnameFromActivity(incoming);
+    if (!host) return undefined;
+    for (const [domain, logo] of Object.entries(SITE_LOGOS)) {
+        if (host === domain || host.endsWith("." + domain)) return logo;
+    }
+    return `https://icons.duckduckgo.com/ip3/${encodeURIComponent(host)}.ico`;
+}
+
 async function resolveAsset(appId: string, rawKey: string | undefined): Promise<string | undefined> {
     const key = cleanImageUrl(rawKey);
     if (!key) return undefined;
 
-    const cacheKey = `${appId}:${key}`;
+    // Rewrite redirecting Google S2 favicon URLs to direct-200 DuckDuckGo ip3 icons
+    let finalKey = key;
+    try {
+        const parsed = new URL(key);
+        if (parsed.hostname === "www.google.com" && parsed.pathname === "/s2/favicons") {
+            const domain = parsed.searchParams.get("domain");
+            if (domain) {
+                finalKey = `https://icons.duckduckgo.com/ip3/${encodeURIComponent(domain)}.ico`;
+            }
+        }
+    } catch {
+        // Non-URL asset key (e.g. "key-default")
+    }
+
+    const cacheKey = `${appId}:${finalKey}`;
     if (assetCache.has(cacheKey)) {
         return assetCache.get(cacheKey) ?? undefined;
     }
 
     try {
-        const [asset] = await ApplicationAssetUtils.fetchAssetIds(appId, [key]);
+        const [asset] = await ApplicationAssetUtils.fetchAssetIds(appId, [finalKey]);
         if (assetCache.size > 200) assetCache.clear();
         assetCache.set(cacheKey, asset ?? null);
         return asset;
     } catch (err) {
-        logger.warn(`Failed to resolve asset "${key}" for app ${appId}`, err);
+        logger.warn(`Failed to resolve asset "${finalKey}" for app ${appId}`, err);
         assetCache.set(cacheKey, null);
         return undefined;
     }
@@ -119,10 +175,20 @@ async function dispatchActivity(incoming: IncomingActivity | null) {
         ? incoming.clientId
         : WEB_PRESENCE_CLIENT_ID;
 
-    const [largeImage, smallImage] = await Promise.all([
-        resolveAsset(appId, incoming.largeImageKey),
+    const fallbackIcon = getFallbackSiteIcon(incoming);
+    const primaryKey = incoming.largeImageKey && incoming.largeImageKey !== "key-default"
+        ? incoming.largeImageKey
+        : fallbackIcon;
+
+    let [largeImage, smallImage] = await Promise.all([
+        resolveAsset(appId, primaryKey),
         resolveAsset(appId, incoming.smallImageKey),
     ]);
+
+    // If the site's cover image failed to resolve, fall back to the main site icon
+    if (!largeImage && fallbackIcon && primaryKey !== fallbackIcon) {
+        largeImage = await resolveAsset(appId, fallbackIcon);
+    }
 
     const assets: Record<string, string> = {};
     if (largeImage) {
