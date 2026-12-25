@@ -23,7 +23,7 @@ const logger = new Logger("PreMiDBridge");
 
 const SOCKET_ID = "premid-bridge";
 const WEB_PRESENCE_CLIENT_ID = "1366752683628957767";
-const POLL_INTERVAL_MS = 1000;
+const POLL_INTERVAL_MS = 500;
 const TRACKING_PARAMS = new Set([
     "utm_source", "utm_medium", "utm_campaign", "utm_term", "utm_content",
     "fbclid", "gclid", "si", "feature", "ref", "ref_src",

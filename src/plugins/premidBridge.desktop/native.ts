@@ -30,7 +30,7 @@ export interface IncomingActivity {
 const WEB_PRESENCE_CLIENT_ID = "1366752683628957767";
 const MAX_BODY_BYTES = 256 * 1024;
 const CLIENT_TIMEOUT_MS = 30_000;
-const STALE_TIMEOUT_MS = 7_000;
+const STALE_TIMEOUT_MS = 4_500;
 
 let server: http.Server | null = null;
 let currentPort = 0;
@@ -39,6 +39,7 @@ let latestSeq = 0;
 let latestActivity: IncomingActivity | null = null;
 let latestUpdatedAt = 0;
 let lastActiveClient: { clientId: string; timestamp: number; } | null = null;
+const activeStreams = new Set<http.ServerResponse>();
 
 function isAllowedOrigin(origin: string | undefined, port: number): boolean {
     if (!origin) return true;
@@ -307,6 +308,41 @@ export async function startServer(_e: IpcMainInvokeEvent, port: number, token: s
                 return;
             }
 
+            // Persistent keepalive stream: clears activity instantly (<50ms) when the browser closes and OS drops the socket
+            if (req.method === "GET" && urlPath === "/events") {
+                if (!isAuthorized(req)) {
+                    sendJson(res, 401, { ok: false, error: "Invalid token" }, origin, safePort);
+                    return;
+                }
+                const headers: Record<string, string> = {
+                    "Content-Type": "text/event-stream",
+                    "Cache-Control": "no-store",
+                    "Connection": "keep-alive",
+                };
+                if (origin && isAllowedOrigin(origin, safePort)) {
+                    headers["Access-Control-Allow-Origin"] = origin;
+                }
+                res.writeHead(200, headers);
+                res.write(": connected\n\n");
+                activeStreams.add(res);
+                const ping = setInterval(() => {
+                    try {
+                        res.write(": ping\n\n");
+                    } catch {
+                        clearInterval(ping);
+                    }
+                }, 15_000);
+                req.on("close", () => {
+                    clearInterval(ping);
+                    activeStreams.delete(res);
+                    if (activeStreams.size === 0) {
+                        lastActiveClient = null;
+                        setLatest(null);
+                    }
+                });
+                return;
+            }
+
             if (!isAuthorized(req)) {
                 sendJson(res, 401, { ok: false, error: "Invalid token" }, origin, safePort);
                 return;
@@ -412,6 +448,14 @@ export async function stopServer(_e: IpcMainInvokeEvent): Promise<void> {
     const srv = server;
     server = null;
     currentPort = 0;
+    for (const res of activeStreams) {
+        try {
+            res.end();
+        } catch {
+            // Ignore closed stream
+        }
+    }
+    activeStreams.clear();
     lastActiveClient = null;
     setLatest(null);
     await new Promise<void>(resolve => srv.close(() => resolve()));
