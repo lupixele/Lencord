@@ -718,6 +718,10 @@ export const Devs = /* #__PURE__*/ Object.freeze({
         name: "Cramber",
         id: 342564015974907914n
     },
+    Guliveer: {
+        name: "Guliveer",
+        id: 295545759749636099n
+    },
     lupixele: {
         name: "lupixele",
         id: 0n

@@ -71,7 +71,7 @@ function CloudSetupSection() {
 
             <Paragraph size="md" className={Margins.bottom20}>
                 {t("Lencord includes Vencord's cloud integration for syncing settings across devices. It respects your privacy, and the source code is AGPL 3.0 licensed so you can host it yourself.")}{" "}
-                (<Link href="https://vencord.dev/cloud/privacy">Privacy</Link> · <Link href="https://github.com/Vencord/Backend">Backend</Link>)
+                (<Link href="https://vencord.dev/privacy">Privacy</Link> · <Link href="https://github.com/Vencord/Vencloud">Vencloud</Link>)
             </Paragraph>
             <FormSwitch
                 key="backend"
